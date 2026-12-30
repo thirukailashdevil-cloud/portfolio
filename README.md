@@ -1,162 +1,108 @@
-# R.N. Thirukailash – Premium Personal Developer Portfolio with Separate Admin Domain
+# R.N. Thirukailash — Personal Portfolio & Admin CMS
 
-> **"Discipline Beyond Code"** — High-performance personal portfolio and dedicated Content Management System engineered with Next.js App Router, Supabase PostgreSQL, and automated Render deployment.
+> **"Discipline Beyond Code"** — Next.js 16 App Router portfolio and integrated path-based Admin CMS backed by Supabase PostgreSQL, Auth, Row-Level Security (RLS), and Storage, deployed on Vercel.
 
 ---
 
-## 1. Architectural Blueprint
+## 1. Tech Stack
 
-This repository contains a unified production Next.js application powering two isolated web experiences through hostname-aware routing:
+- **Framework**: Next.js 16 (`proxy.ts`, App Router, Server Components, Server Actions, Route Handlers)
+- **UI**: React 19, TypeScript (strict), Tailwind CSS, Lucide React
+- **Motion**: Framer Motion 12 (unified motion tokens in `lib/motion.ts`, `prefers-reduced-motion` aware)
+- **Backend**: Supabase PostgreSQL (RLS), Supabase Auth (`@supabase/ssr`), Supabase Storage (direct signed uploads)
+- **Hosting**: Vercel (single domain with path-based `/admin/*` routing)
 
+---
+
+## 2. Single-Domain Route Structure
+
+| Area | Routes |
+| :--- | :--- |
+| **Public Portfolio** | `/`, `/about`, `/projects`, `/projects/[slug]`, `/skills`, `/experience`, `/achievements`, `/resume`, `/contact` |
+| **Admin CMS** | `/admin/login`, `/admin/reset-password`, `/admin/dashboard`, `/admin/profile`, `/admin/projects`, `/admin/skills`, `/admin/experience`, `/admin/education`, `/admin/achievements`, `/admin/resume`, `/admin/messages`, `/admin/social-links`, `/admin/website-settings`, `/admin/activity-logs` |
+| **API / Health** | `/api/health` (liveness), `/api/health/ready` (env + Supabase readiness), `/api/auth/callback`, `/api/storage/signed-upload`, `/api/storage/signed-url`, `/api/storage/object` |
+
+---
+
+## 3. Environment Variables
+
+Copy `.env.example` to `.env.local` for local development and configure the same variables in Vercel (**Development**, **Preview**, **Production**):
+
+```ini
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key-here
 ```
-                              [ Render Web Service ]
-                                        │
-           ┌────────────────────────────┴────────────────────────────┐
-           ▼                                                         ▼
-[ Public Domain: yourdomain.com ]                 [ Admin Domain: admin.yourdomain.com ]
-  - RT Monogram Identity                            - Dedicated SaaS CMS Layout
-  - Hero with Availability Telemetry                - Database-Driven Dashboard Stats
-  - Dynamic Projects & Case Studies                 - Full CRUD Project Manager
-  - Category-Filtered Skills Matrix                 - Technical Skills Manager
-  - Career Experience & Leadership                  - Career & Leadership Timeline Manager
-  - Karate Dan Belt & Achievements Preview          - Academic Education Manager
-  - Real-time Active Resume PDF Download            - Achievements & Certificate Manager
-  - Protected Contact Inquiries Form                - PDF Resume Versioning & Storage
-                                                    - Contact Message Inbox & Statuses
-                                                    - Central Site Settings & Branding
-                                                    - Immutable Activity Audit Logs
-                                        │
-                                        ▼
-                        [ Supabase Cloud Infrastructure ]
-               PostgreSQL • Row Level Security (RLS) • Storage
-```
+
+> **Security**: Never place a `service_role` or `sb_secret_*` key in any `NEXT_PUBLIC_` variable, and never commit `.env.local`.
 
 ---
 
-## 2. Technology Stack
+## 4. Supabase Database Setup
 
-- **Framework**: Next.js 15 (App Router, Server Components, Server Actions)
-- **Language**: TypeScript (Strict typing)
-- **Styling**: Tailwind CSS & CSS Variables (Dark theme by default, optional light mode)
-- **Database**: Supabase PostgreSQL with strict Row Level Security (RLS)
-- **Authentication**: Supabase Auth with cookie-based SSR sessions & PKCE
-- **Storage**: Supabase Storage (`portfolio-public` and `portfolio-private` buckets)
-- **Icons & Motion**: Lucide React, Framer Motion
-- **Hosting**: Render Node.js Web Service (Zero static compromises)
-
----
-
-## 3. Two-Domain Hostname Routing
-
-The application utilizes Next.js middleware (`middleware.ts`) to resolve incoming hostnames against configured domains:
-
-| Domain | Experience | Routing Behavior |
-| :--- | :--- | :--- |
-| `yourdomain.com` | **Public Portfolio** | Displays public pages (`/`, `/about`, `/projects`, `/skills`, `/experience`, `/achievements`, `/resume`, `/contact`). Access to `/admin`, `/login`, or `/dashboard` redirects visitors to `https://admin.yourdomain.com/login`. |
-| `admin.yourdomain.com` | **Private Admin CMS** | Rewrites clean paths (`/login`, `/dashboard`, `/projects`, etc.) to internal admin route handlers. Unauthenticated requests are restricted and redirected to `/login`. Admin session cookies are kept strictly host-only. |
-
-### Localhost Development Testing
-In local development, modern browsers automatically resolve `localhost` subdomains:
-- **Public Portfolio**: Open `http://localhost:3000`
-- **Admin CMS**: Open `http://admin.localhost:3000` (or append `?app=admin` to switch domain context)
-
----
-
-## 4. Supabase Database & Security Setup
-
-### Step 1: Execute SQL Migrations
-1. In your [Supabase Dashboard](https://supabase.com/dashboard), navigate to **SQL Editor**.
-2. Run the migration script located in:
+1. Open **Supabase Dashboard → SQL Editor**.
+2. Check migration status first:
+   ```sql
+   SELECT version, name FROM supabase_migrations.schema_migrations ORDER BY version;
    ```
-   supabase/migrations/20261108000000_init_schema.sql
-   ```
-   This creates:
-   - `admin_users` table with `is_admin()` Security Definer authorization function.
-   - Core tables: `profiles`, `skill_categories`, `skills`, `projects`, `project_images`, `experiences`, `education`, `achievements`, `resumes`, `contact_messages`, `social_links`, `site_settings`, `admin_activity_logs`.
-   - Strict Row Level Security (RLS) policies on every table.
-   - Storage buckets: `portfolio-public` and `portfolio-private`.
-
-### Step 2: Seed Initial Records
-In the Supabase SQL Editor, run:
-```
-supabase/seed.sql
-```
-This populates:
-- Profile for **R.N. Thirukailash** ("Discipline Beyond Code").
-- 5 initial projects (**KOMS**, **Route NH**, **Zoloverse**, **Lumina Soaps**, and **Personal Expense Tracker**).
-- 7 skill categories and 15 initial competencies.
-- Software Development Internship (**Zovial Imperium**) & Coding Club President experience.
-- BCA undergraduate education (**Prince Shri Venkateshwara Arts and Science College**).
-- **1st Dan Black Belt** in Shorin-Ryu Karate & State Championship achievements.
-
-### Step 3: Provision the Initial Administrator
-1. Go to **Supabase Dashboard → Authentication → Users** and click **Add User**.
-2. Enter email: `thirukailashdevil@gmail.com` and set a secure password.
-3. Once the user is created, copy their `User UID`.
-4. In the **SQL Editor**, register this UID into the `admin_users` table:
+3. Run `supabase/migrations/20261108000000_init_schema.sql` **only if not already applied**.
+4. Run the idempotent forward repair migration:
+   `supabase/migrations/20261230000000_repair_rls_grants_and_storage.sql`
+   (Hardens `public.is_admin()`, applies explicit least-privilege `GRANT`s, rebuilds RLS policies with `(select ...)` initplans, enforces `status = 'unread'` on public contact inserts, adds CHECK constraints and `updated_at` triggers, adds indexes, and hardens storage buckets with 10 MB limits and MIME allowlists.)
+5. Run `supabase/seed.sql` (idempotent) to populate initial content, then review flagged items via the Admin CMS (social links, internship dates, real resume PDF, project URLs).
+6. Run `supabase/verification.sql` to verify RLS, grants, policies, triggers, functions, and buckets.
+7. Create your admin user in **Authentication → Users** (disable public signups in Auth settings), then register their UID:
    ```sql
    INSERT INTO public.admin_users (id, email, role)
-   VALUES ('<YOUR_USER_UID>', 'thirukailashdevil@gmail.com', 'admin');
+   VALUES ('<AUTH_USER_UUID>', '<ADMIN_EMAIL>', 'admin')
+   ON CONFLICT (id) DO NOTHING;
    ```
 
 ---
 
-## 5. Environment Variables Configuration
+## 5. Supabase Auth Redirect URL Configuration
 
-Copy `.env.example` to `.env.local`:
-```bash
-cp .env.example .env.local
-```
+In **Supabase Dashboard → Authentication → URL Configuration**:
 
-Populate the variables:
-```ini
-PORTFOLIO_DOMAIN=yourdomain.com
-ADMIN_DOMAIN=admin.yourdomain.com
-NEXT_PUBLIC_PORTFOLIO_URL=https://yourdomain.com
-NEXT_PUBLIC_ADMIN_URL=https://admin.yourdomain.com
+- **Site URL**: `https://<your-production-domain>`
+- **Redirect URLs**:
+  - `http://localhost:3000/api/auth/callback`
+  - `http://localhost:3000/api/auth/callback**`
+  - `https://<your-production-domain>/api/auth/callback`
+  - `https://<your-production-domain>/api/auth/callback**`
+  - `https://*-<your-vercel-scope>.vercel.app/api/auth/callback**` (scoped strictly to your Vercel team/account preview pattern)
 
-NEXT_PUBLIC_SUPABASE_URL=https://your-project.supabase.co
-NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=your-supabase-publishable-key
-SUPABASE_SECRET_KEY=your-server-only-secret-key
-```
+Disable **Allow new users to sign up** if only the portfolio owner should have an Auth account.
 
 ---
 
-## 6. Local Development
-
-Install dependencies and launch the development server:
+## 6. Local Commands
 
 ```bash
-npm install
+npm ci
+npm run lint
+npm run typecheck
+npm run build
+npm run start
+```
+
+Development server:
+
+```bash
 npm run dev
 ```
 
-- Public Portfolio: [http://localhost:3000](http://localhost:3000)
-- Admin CMS Dashboard: [http://admin.localhost:3000/login](http://admin.localhost:3000/login)
+- Public site: `http://localhost:3000`
+- Admin CMS: `http://localhost:3000/admin/login`
+- Liveness: `http://localhost:3000/api/health`
+- Readiness: `http://localhost:3000/api/health/ready`
 
 ---
 
-## 7. Render Deployment Guide
+## 7. Vercel Deployment
 
-### Web Service Specification
-- **Service Type**: Web Service (Node.js)
-- **Build Command**: `npm ci && npm run build`
-- **Start Command**: `npm run start`
-- **Health Check Path**: `/api/health`
-
-### Render Custom Domain Setup
-In your Render Dashboard under **Settings → Custom Domains**, add both domains to the single Web Service:
-1. `yourdomain.com`
-2. `admin.yourdomain.com`
-
-### DNS Records Configuration
-Configure the DNS records at your domain registrar using the target hostname provided by Render:
-- **Root Domain (`@`)**: `A` record pointing to Render's IP or `CNAME` / `ALIAS`.
-- **Admin Subdomain (`admin`)**: `CNAME` record pointing to your Render service address (e.g., `thirukailash-portfolio.onrender.com`).
-
----
-
-## 8. License
-
-Designed and engineered for **R.N. Thirukailash**. All rights reserved.
-
+1. Import `https://github.com/thirukailashdevil-cloud/portfolio.git` (branch `main`) in Vercel.
+2. Framework Preset: **Next.js** (Build: `npm run build`, Install: `npm ci`).
+3. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL` per environment.
+4. Deploy Preview, verify `/api/health/ready`, auth, CRUD, contact form, and uploads.
+5. Promote/deploy Production and update Supabase Auth Redirect URLs with the live domain.

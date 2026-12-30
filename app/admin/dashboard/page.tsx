@@ -1,46 +1,42 @@
 import React from "react";
 import Link from "next/link";
-import { getDashboardStats, getProjects } from "@/lib/db/queries";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { ContactMessage } from "@/lib/db/types";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import {
+  getAdminDashboardStats,
+  getAdminProjects,
+  getAdminMessages,
+} from "@/lib/db/admin-queries";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+import { CountUpStat } from "@/components/motion/CountUpStat";
 import {
   FolderGit2,
   Code2,
   Briefcase,
+  GraduationCap,
   Award,
   Mail,
   Plus,
   ArrowUpRight,
   Eye,
-  CheckCircle,
-  Clock,
-  Sparkles,
   FileText,
   User,
   Settings,
 } from "lucide-react";
 
+export const dynamic = "force-dynamic";
+
 export default async function AdminDashboardPage() {
-  const [stats, projects] = await Promise.all([
-    getDashboardStats(),
-    getProjects({ limit: 4 }),
+  const { supabase, admin } = await requireAdminOrRedirect();
+
+  const [statsRes, projectsRes, messagesRes] = await Promise.all([
+    getAdminDashboardStats(supabase),
+    getAdminProjects(supabase, 5),
+    getAdminMessages(supabase, 4),
   ]);
 
-  // Fetch recent messages
-  let recentMessages: ContactMessage[] = [];
-  if (isSupabaseConfigured()) {
-    try {
-      const supabase = await createClient();
-      const { data } = await supabase
-        .from("contact_messages")
-        .select("*")
-        .order("created_at", { ascending: false })
-        .limit(3);
-      if (data) recentMessages = data as ContactMessage[];
-    } catch {
-      recentMessages = [];
-    }
-  }
+  const stats = statsRes.data;
+  const projects = projectsRes.data;
+  const recentMessages = messagesRes.data;
 
   const statCards = [
     {
@@ -49,39 +45,50 @@ export default async function AdminDashboardPage() {
       sub: `${stats.publishedProjects} Published • ${stats.draftProjects} Drafts`,
       icon: FolderGit2,
       color: "text-sky-400 bg-sky-500/10",
-      href: "/projects",
+      href: "/admin/projects",
     },
     {
-      title: "Skills Registered",
+      title: "Skills",
       value: stats.totalSkills,
-      sub: "Across 7 Technical Domains",
+      sub: "All registered skills",
       icon: Code2,
       color: "text-emerald-400 bg-emerald-500/10",
-      href: "/skills",
+      href: "/admin/skills",
     },
     {
-      title: "Experience Entries",
+      title: "Experience",
       value: stats.experienceEntries,
       sub: "Internships & Leadership",
       icon: Briefcase,
       color: "text-cyan-400 bg-cyan-500/10",
-      href: "/experience",
+      href: "/admin/experience",
+    },
+    {
+      title: "Education",
+      value: stats.educationEntries,
+      sub: "Academic records",
+      icon: GraduationCap,
+      color: "text-indigo-400 bg-indigo-500/10",
+      href: "/admin/education",
     },
     {
       title: "Achievements",
       value: stats.achievements,
-      sub: "Martial Arts & Accolades",
+      sub: "Accolades & honors",
       icon: Award,
       color: "text-amber-400 bg-amber-500/10",
-      href: "/achievements",
+      href: "/admin/achievements",
     },
     {
-      title: "Unread Inquiries",
+      title: "Unread Messages",
       value: stats.unreadMessages,
-      sub: "Requires Review",
+      sub: stats.unreadMessages > 0 ? "Requires review" : "Inbox clear",
       icon: Mail,
-      color: stats.unreadMessages > 0 ? "text-rose-400 bg-rose-500/10" : "text-muted bg-muted-background",
-      href: "/messages",
+      color:
+        stats.unreadMessages > 0
+          ? "text-rose-400 bg-rose-500/10"
+          : "text-muted bg-muted-background",
+      href: "/admin/messages",
     },
   ];
 
@@ -90,28 +97,27 @@ export default async function AdminDashboardPage() {
       {/* Welcome Banner */}
       <div className="p-6 sm:p-8 rounded-3xl border border-border bg-gradient-to-r from-sky-950/20 via-card to-emerald-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-sm">
         <div className="space-y-2">
-          <span className="text-xs font-mono font-semibold text-emerald-400 uppercase tracking-wider">
+          <span className="text-xs font-mono font-semibold text-emerald-500 uppercase tracking-wider">
             Operational Dashboard
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-foreground">
-            Welcome Back, Thirukailash
+            Welcome Back
           </h2>
           <p className="text-xs sm:text-sm text-muted max-w-xl">
-            All dynamic public portfolio sections are synced with Supabase. Updates to projects, skills, or settings take effect immediately.
+            Signed in as <span className="font-mono text-foreground">{admin.email}</span>. All metrics below are queried live from Supabase PostgreSQL.
           </p>
         </div>
 
-        {/* Quick Add Action */}
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
-            href="/projects"
+            href="/admin/projects"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary-hover shadow-sm transition-all"
           >
             <Plus className="w-4 h-4" />
             <span>Manage Projects</span>
           </Link>
           <Link
-            href="/profile"
+            href="/admin/profile"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-card text-foreground font-semibold text-xs hover:bg-muted-background transition-colors"
           >
             <User className="w-4 h-4 text-primary" />
@@ -120,25 +126,32 @@ export default async function AdminDashboardPage() {
         </div>
       </div>
 
-      {/* Stats Grid */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-        {statCards.map((card, idx) => {
+      {statsRes.status === "error" && (
+        <AdminErrorState
+          title="Unable to load live statistics"
+          message={statsRes.error || "Supabase query failed."}
+        />
+      )}
+
+      {/* Live Stats Grid */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4">
+        {statCards.map((card) => {
           const Icon = card.icon;
           return (
             <Link
-              key={idx}
+              key={card.title}
               href={card.href}
-              className="p-5 rounded-2xl border border-border bg-card/60 backdrop-blur-md hover:border-primary/40 hover:bg-card transition-all space-y-3 group"
+              className="p-5 rounded-2xl border border-border bg-card/60 backdrop-blur-md hover:border-primary/40 hover:bg-card hover:-translate-y-0.5 transition-all space-y-3 group"
             >
-              <div className="flex items-center justify-between">
-                <span className="text-xs font-medium text-muted">{card.title}</span>
-                <div className={`w-8 h-8 rounded-lg flex items-center justify-center ${card.color}`}>
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-medium text-muted truncate">{card.title}</span>
+                <div className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${card.color}`}>
                   <Icon className="w-4 h-4" />
                 </div>
               </div>
               <div>
                 <span className="text-2xl font-black text-foreground block">
-                  {card.value}
+                  {statsRes.status === "error" ? "—" : <CountUpStat value={card.value} durationMs={500} />}
                 </span>
                 <span className="text-[11px] font-mono text-muted block truncate mt-0.5">
                   {card.sub}
@@ -151,19 +164,14 @@ export default async function AdminDashboardPage() {
 
       {/* Main Grid: Recent Projects & Messages */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        {/* Recent Projects */}
         <div className="lg:col-span-2 rounded-2xl border border-border bg-card/60 backdrop-blur-md p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <div>
-              <h3 className="font-bold text-base text-foreground">
-                Recent Projects
-              </h3>
-              <p className="text-xs text-muted">
-                Published & draft projects in database
-              </p>
+              <h3 className="font-bold text-base text-foreground">Recent Projects</h3>
+              <p className="text-xs text-muted">Published, draft, and archived database records</p>
             </div>
             <Link
-              href="/projects"
+              href="/admin/projects"
               className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
             >
               <span>View All</span>
@@ -171,130 +179,126 @@ export default async function AdminDashboardPage() {
             </Link>
           </div>
 
-          <div className="space-y-3">
-            {projects.map((project) => (
-              <div
-                key={project.id}
-                className="p-4 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-primary/30 transition-colors"
-              >
-                <div className="space-y-1">
-                  <div className="flex items-center gap-2">
-                    <span
-                      className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border ${
-                        project.status === "published"
-                          ? "bg-emerald-500/10 text-emerald-400 border-emerald-500/30"
-                          : "bg-amber-500/10 text-amber-400 border-amber-500/30"
-                      }`}
-                    >
-                      {project.status.toUpperCase()}
-                    </span>
-                    <span className="text-xs font-mono text-muted">
-                      {project.category}
-                    </span>
+          {projectsRes.status === "error" ? (
+            <AdminErrorState
+              title="Projects query failed"
+              message={projectsRes.error || "Unable to fetch projects."}
+            />
+          ) : projects.length > 0 ? (
+            <div className="space-y-3">
+              {projects.map((project) => (
+                <div
+                  key={project.id}
+                  className="p-4 rounded-xl border border-border bg-card flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-primary/30 transition-colors"
+                >
+                  <div className="space-y-1 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span
+                        className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border ${
+                          project.status === "published"
+                            ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/30"
+                            : "bg-amber-500/10 text-amber-500 border-amber-500/30"
+                        }`}
+                      >
+                        {project.status.toUpperCase()}
+                      </span>
+                      <span className="text-xs font-mono text-muted">{project.category}</span>
+                    </div>
+                    <h4 className="font-bold text-sm text-foreground truncate">{project.title}</h4>
+                    <p className="text-xs text-muted line-clamp-1">{project.short_description}</p>
                   </div>
-                  <h4 className="font-bold text-sm text-foreground">
-                    {project.title}
-                  </h4>
-                  <p className="text-xs text-muted line-clamp-1">
-                    {project.short_description}
-                  </p>
-                </div>
 
-                <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
-                  <Link
-                    href={`/projects`}
-                    className="px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-muted-background"
-                  >
-                    Edit
-                  </Link>
-                  <a
-                    href={`/projects/${project.slug}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="p-1.5 rounded-lg border border-border text-muted hover:text-primary"
-                    title="Preview on Public Domain"
-                  >
-                    <Eye className="w-4 h-4" />
-                  </a>
+                  <div className="flex items-center gap-2 self-start sm:self-auto shrink-0">
+                    <Link
+                      href="/admin/projects"
+                      className="px-3 py-1.5 rounded-lg border border-border text-xs font-semibold text-foreground hover:bg-muted-background"
+                    >
+                      Manage
+                    </Link>
+                    {project.status === "published" && (
+                      <Link
+                        href={`/projects/${project.slug}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="p-1.5 rounded-lg border border-border text-muted hover:text-primary"
+                        title="Preview Public Page"
+                      >
+                        <Eye className="w-4 h-4" />
+                      </Link>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
+              ))}
+            </div>
+          ) : (
+            <div className="py-12 text-center text-xs text-muted border border-dashed border-border rounded-xl">
+              No projects found in the database yet. Add your first project from Projects CMS.
+            </div>
+          )}
         </div>
 
-        {/* Quick Actions & Recent Messages */}
+        {/* Right column */}
         <div className="space-y-6">
-          {/* Quick Actions */}
           <div className="rounded-2xl border border-border bg-card/60 backdrop-blur-md p-6 space-y-4">
-            <h3 className="font-bold text-base text-foreground">
-              Quick Shortcuts
-            </h3>
+            <h3 className="font-bold text-base text-foreground">Quick Shortcuts</h3>
             <div className="grid grid-cols-2 gap-2.5">
               <Link
-                href="/projects"
+                href="/admin/projects"
                 className="p-3 rounded-xl border border-border bg-card hover:bg-muted-background transition-colors text-center space-y-1.5"
               >
                 <FolderGit2 className="w-4 h-4 text-sky-400 mx-auto" />
-                <span className="text-xs font-semibold block text-foreground">
-                  Projects CMS
-                </span>
+                <span className="text-xs font-semibold block text-foreground">Projects CMS</span>
               </Link>
-
               <Link
-                href="/resume"
+                href="/admin/resume"
                 className="p-3 rounded-xl border border-border bg-card hover:bg-muted-background transition-colors text-center space-y-1.5"
               >
                 <FileText className="w-4 h-4 text-emerald-400 mx-auto" />
-                <span className="text-xs font-semibold block text-foreground">
-                  Update Resume
-                </span>
+                <span className="text-xs font-semibold block text-foreground">Update Resume</span>
               </Link>
-
               <Link
-                href="/messages"
+                href="/admin/messages"
                 className="p-3 rounded-xl border border-border bg-card hover:bg-muted-background transition-colors text-center space-y-1.5"
               >
                 <Mail className="w-4 h-4 text-amber-400 mx-auto" />
-                <span className="text-xs font-semibold block text-foreground">
-                  Inquiries
-                </span>
+                <span className="text-xs font-semibold block text-foreground">Inquiries</span>
               </Link>
-
               <Link
-                href="/website-settings"
+                href="/admin/website-settings"
                 className="p-3 rounded-xl border border-border bg-card hover:bg-muted-background transition-colors text-center space-y-1.5"
               >
                 <Settings className="w-4 h-4 text-cyan-400 mx-auto" />
-                <span className="text-xs font-semibold block text-foreground">
-                  Site Settings
-                </span>
+                <span className="text-xs font-semibold block text-foreground">Site Settings</span>
               </Link>
             </div>
           </div>
 
-          {/* Recent Inquiries Preview */}
           <div className="rounded-2xl border border-border bg-card/60 backdrop-blur-md p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
-              <h3 className="font-bold text-sm text-foreground">
-                Recent Inquiries
-              </h3>
-              <Link href="/messages" className="text-xs font-semibold text-primary hover:underline">
+              <h3 className="font-bold text-sm text-foreground">Recent Inquiries</h3>
+              <Link href="/admin/messages" className="text-xs font-semibold text-primary hover:underline">
                 View All
               </Link>
             </div>
 
-            {recentMessages.length > 0 ? (
+            {messagesRes.status === "error" ? (
+              <p className="text-xs text-rose-500">{messagesRes.error}</p>
+            ) : recentMessages.length > 0 ? (
               <div className="space-y-3">
                 {recentMessages.map((msg) => (
-                  <div key={msg.id} className="p-3 rounded-xl border border-border bg-card space-y-1">
-                    <div className="flex items-center justify-between">
-                      <span className="font-semibold text-xs text-foreground">
+                  <Link
+                    key={msg.id}
+                    href="/admin/messages"
+                    className="block p-3 rounded-xl border border-border bg-card hover:border-primary/40 transition-colors space-y-1"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-xs text-foreground truncate">
                         {msg.full_name}
                       </span>
                       <span
-                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full ${
+                        className={`text-[10px] font-semibold px-2 py-0.5 rounded-full shrink-0 ${
                           msg.status === "unread"
-                            ? "bg-rose-500/10 text-rose-400"
+                            ? "bg-rose-500/10 text-rose-500"
                             : "bg-muted-background text-muted"
                         }`}
                       >
@@ -302,7 +306,7 @@ export default async function AdminDashboardPage() {
                       </span>
                     </div>
                     <p className="text-xs text-muted truncate">{msg.subject}</p>
-                  </div>
+                  </Link>
                 ))}
               </div>
             ) : (
@@ -316,4 +320,3 @@ export default async function AdminDashboardPage() {
     </div>
   );
 }
-

@@ -1,9 +1,14 @@
 import React from "react";
-import { getExperiences } from "@/lib/db/queries";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import { getAdminExperiences } from "@/lib/db/admin-queries";
 import { ExperienceManager } from "@/components/admin/ExperienceManager";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminExperiencePage() {
-  const experiences = await getExperiences();
+  const { supabase } = await requireAdminOrRedirect();
+  const res = await getAdminExperiences(supabase);
 
   return (
     <div className="space-y-6">
@@ -16,8 +21,14 @@ export default async function AdminExperiencePage() {
         </p>
       </div>
 
-      <ExperienceManager initialExperiences={experiences} />
+      {res.status === "error" ? (
+        <AdminErrorState
+          title="Unable to load experience records"
+          message={res.error || "Database query failed."}
+        />
+      ) : (
+        <ExperienceManager initialExperiences={res.data} />
+      )}
     </div>
   );
 }
-

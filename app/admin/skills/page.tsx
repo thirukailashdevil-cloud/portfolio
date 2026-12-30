@@ -1,12 +1,19 @@
 import React from "react";
-import { getSkills, getSkillCategories } from "@/lib/db/queries";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import { getAdminSkills, getAdminSkillCategories } from "@/lib/db/admin-queries";
 import { SkillsManager } from "@/components/admin/SkillsManager";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminSkillsPage() {
-  const [skills, categories] = await Promise.all([
-    getSkills(),
-    getSkillCategories(),
+  const { supabase } = await requireAdminOrRedirect();
+  const [skillsRes, categoriesRes] = await Promise.all([
+    getAdminSkills(supabase),
+    getAdminSkillCategories(supabase),
   ]);
+
+  const errorMessage = skillsRes.error || categoriesRes.error;
 
   return (
     <div className="space-y-6">
@@ -15,12 +22,15 @@ export default async function AdminSkillsPage() {
           Technical Skills & Categories CMS
         </h2>
         <p className="text-xs text-muted">
-          Manage engineering proficiencies across frontend, backend, languages, database, and design.
+          Manage all engineering proficiencies (including disabled skills) across categories.
         </p>
       </div>
 
-      <SkillsManager initialSkills={skills} categories={categories} />
+      {errorMessage ? (
+        <AdminErrorState title="Unable to load skills" message={errorMessage} />
+      ) : (
+        <SkillsManager initialSkills={skillsRes.data} categories={categoriesRes.data} />
+      )}
     </div>
   );
 }
-

@@ -1,32 +1,52 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
-import { checkIsAdmin, logAdminActivity } from "@/lib/supabase/admin";
-import { cookies } from "next/headers";
-import { revalidatePath } from "next/cache";
+import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
+import { requireAdmin, logAdminActivity } from "@/lib/supabase/admin";
+import { getSiteUrl } from "@/lib/env";
+import { headers } from "next/headers";
+
+function getSafeOriginFromHeaders(headerList: Headers): string {
+  const origin = headerList.get("origin");
+  if (origin) {
+    try {
+      const parsed = new URL(origin);
+      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+        return parsed.origin;
+      }
+    } catch {
+      // Fall through
+    }
+  }
+  const forwardedHost = headerList.get("x-forwarded-host");
+  const forwardedProto = headerList.get("x-forwarded-proto") || "https";
+  if (forwardedHost) {
+    const cleanHost = forwardedHost.split(",")[0].trim();
+    const cleanProto = forwardedProto.split(",")[0].trim();
+    if (/^[a-zA-Z0-9.-]+(:\d+)?$/.test(cleanHost) && (cleanProto === "http" || cleanProto === "https")) {
+      return `${cleanProto}://${cleanHost}`;
+    }
+  }
+  return getSiteUrl();
+}
 
 export async function loginAdminAction(formData: FormData) {
-  const email = (formData.get("email") as string)?.trim();
+  const email = (formData.get("email") as string)?.trim().toLowerCase();
   const password = formData.get("password") as string;
 
   if (!email || !password) {
     return { success: false, error: "Email and password are required." };
   }
 
-  // Local development fallback before live Supabase keys are provided
-  const isPlaceholder = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder");
-  if (isPlaceholder && process.env.NODE_ENV !== "production") {
-    if (email === "thirukailashdevil@gmail.com") {
-      const cookieStore = await cookies();
-      cookieStore.set("dev_admin_session", "true", {
-        httpOnly: true,
-        path: "/",
-        sameSite: "lax",
-      });
-      return { success: true };
-    } else {
-      return { success: false, error: "Please enter the authorized administrator email: thirukailashdevil@gmail.com" };
-    }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { success: false, error: "Please enter a valid email address." };
+  }
+
+  if (!isSupabaseConfigured()) {
+    return {
+      success: false,
+      error:
+        "Supabase is not configured. Please set NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY before signing in.",
+    };
   }
 
   try {
@@ -37,67 +57,147 @@ export async function loginAdminAction(formData: FormData) {
     });
 
     if (authError || !authData.user) {
-      return { success: false, error: authError?.message || "Invalid credentials." };
+      return {
+        success: false,
+        error: "Invalid email or password.",
+      };
     }
 
-    // Verify admin role in admin_users table
     const { data: adminRecord, error: adminCheckError } = await supabase
       .from("admin_users")
       .select("id, role")
       .eq("id", authData.user.id)
-      .single();
+      .maybeSingle();
 
-    if (adminCheckError || !adminRecord) {
-      // Sign out immediately if not in admin table
+    if (adminCheckError) {
       await supabase.auth.signOut();
-      return { success: false, error: "Access Denied: This account is not an authorized administrator." };
+      console.error("[auth] admin_users lookup failed:", adminCheckError.message);
+      return {
+        success: false,
+        error: "Unable to verify administrator privileges. Please check database permissions.",
+      };
     }
 
-    await logAdminActivity("LOGIN", "admin_users", authData.user.id, { email });
+    if (!adminRecord) {
+      await supabase.auth.signOut();
+      return {
+        success: false,
+        error: "Access denied. This account is not an authorized administrator.",
+      };
+    }
+
+    await logAdminActivity(supabase, authData.user.id, "LOGIN", "admin_users", authData.user.id, {
+      email: authData.user.email,
+    });
 
     return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message || "An unexpected error occurred during login." };
+  } catch (error) {
+    console.error("[auth] Login unexpected error:", error instanceof Error ? error.message : "unknown");
+    return {
+      success: false,
+      error: "An unexpected error occurred during sign in. Please try again.",
+    };
   }
 }
 
 export async function logoutAdminAction() {
-  try {
-    const cookieStore = await cookies();
-    cookieStore.delete("dev_admin_session");
+  if (!isSupabaseConfigured()) {
+    return { success: true };
+  }
 
-    const supabase = await createClient();
-    const { isAdmin, user } = await checkIsAdmin();
-    if (isAdmin && user) {
-      await logAdminActivity("LOGOUT", "admin_users", user.id);
+  try {
+    const auth = await requireAdmin();
+    if (auth.ok) {
+      await logAdminActivity(auth.supabase, auth.user.id, "LOGOUT", "admin_users", auth.user.id);
     }
+    const supabase = await createClient();
     await supabase.auth.signOut();
     return { success: true };
-  } catch {
-    return { success: true };
+  } catch (error) {
+    console.error("[auth] Logout error:", error instanceof Error ? error.message : "unknown");
+    return { success: false, error: "Failed to complete sign out." };
   }
 }
 
 export async function requestPasswordResetAction(formData: FormData) {
-  const email = (formData.get("email") as string)?.trim();
-  if (!email) {
-    return { success: false, error: "Email is required." };
+  const email = (formData.get("email") as string)?.trim().toLowerCase();
+  if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { success: false, error: "Please enter a valid email address." };
+  }
+
+  if (!isSupabaseConfigured()) {
+    return {
+      success: false,
+      error: "Supabase is not configured. Password recovery is unavailable.",
+    };
   }
 
   try {
+    const headerList = await headers();
+    const origin = getSafeOriginFromHeaders(headerList);
     const supabase = await createClient();
-    const adminDomain = process.env.NEXT_PUBLIC_ADMIN_URL || "https://admin.yourdomain.com";
+
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${adminDomain}/login?mode=reset`,
+      redirectTo: `${origin}/api/auth/callback?type=recovery&next=/admin/reset-password`,
     });
 
+    if (error) {
+      console.error("[auth] Reset request error:", error.message);
+      return {
+        success: false,
+        error: "Unable to dispatch password reset email. Verify SMTP and redirect URL settings in Supabase.",
+      };
+    }
+
+    return {
+      success: true,
+      message:
+        "If an administrator account matches that email, a password reset link has been sent.",
+    };
+  } catch (error) {
+    console.error("[auth] Reset unexpected error:", error instanceof Error ? error.message : "unknown");
+    return {
+      success: false,
+      error: "Failed to request password reset.",
+    };
+  }
+}
+
+export async function updateAdminPasswordAction(formData: FormData) {
+  const password = (formData.get("password") as string) || "";
+  const confirmPassword = (formData.get("confirmPassword") as string) || "";
+
+  if (password.length < 8) {
+    return { success: false, error: "Password must be at least 8 characters long." };
+  }
+  if (password !== confirmPassword) {
+    return { success: false, error: "Passwords do not match." };
+  }
+
+  const auth = await requireAdmin();
+  if (!auth.ok) {
+    return {
+      success: false,
+      error:
+        auth.status === 401
+          ? "Your recovery session has expired. Please request a new reset link."
+          : auth.error,
+    };
+  }
+
+  try {
+    const { error } = await auth.supabase.auth.updateUser({ password });
     if (error) {
       return { success: false, error: error.message };
     }
 
-    return { success: true, message: "Password reset link has been dispatched to your email." };
-  } catch (error: any) {
-    return { success: false, error: error.message || "Failed to request password reset." };
+    await logAdminActivity(auth.supabase, auth.user.id, "PASSWORD_RESET", "admin_users", auth.user.id);
+    return {
+      success: true,
+      message: "Password updated successfully. You can now proceed to the dashboard.",
+    };
+  } catch (error) {
+    console.error("[auth] Password update error:", error instanceof Error ? error.message : "unknown");
+    return { success: false, error: "Failed to update password." };
   }
 }
-

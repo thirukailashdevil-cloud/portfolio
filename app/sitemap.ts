@@ -1,10 +1,12 @@
 import { MetadataRoute } from "next";
 import { getProjects } from "@/lib/db/queries";
+import { getSiteUrl } from "@/lib/env";
+
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_PORTFOLIO_URL || "https://yourdomain.com";
+  const baseUrl = getSiteUrl();
 
-  // Static public routes
   const staticRoutes = [
     "",
     "/about",
@@ -21,7 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: route === "" ? 1.0 : 0.8,
   }));
 
-  // Dynamic projects routes
   const projects = await getProjects();
   const projectRoutes = projects.map((project) => ({
     url: `${baseUrl}/projects/${project.slug}`,
@@ -32,4 +33,3 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [...staticRoutes, ...projectRoutes];
 }
-

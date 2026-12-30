@@ -1,9 +1,14 @@
 import React from "react";
-import { getSocialLinks } from "@/lib/db/queries";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import { getAdminSocialLinks } from "@/lib/db/admin-queries";
 import { SocialLinksManager } from "@/components/admin/SocialLinksManager";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminSocialLinksPage() {
-  const socialLinks = await getSocialLinks();
+  const { supabase } = await requireAdminOrRedirect();
+  const res = await getAdminSocialLinks(supabase);
 
   return (
     <div className="space-y-6">
@@ -16,8 +21,14 @@ export default async function AdminSocialLinksPage() {
         </p>
       </div>
 
-      <SocialLinksManager initialLinks={socialLinks} />
+      {res.status === "error" ? (
+        <AdminErrorState
+          title="Unable to load social links"
+          message={res.error || "Database query failed."}
+        />
+      ) : (
+        <SocialLinksManager initialLinks={res.data} />
+      )}
     </div>
   );
 }
-

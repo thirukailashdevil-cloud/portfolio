@@ -1,6 +1,17 @@
 -- ==============================================================================
--- THIRUKAILASH PORTFOLIO & ADMIN CMS INITIAL SEED DATA
+-- THIRUKAILASH PORTFOLIO & ADMIN CMS INITIAL SEED DATA (IDEMPOTENT)
 -- seed.sql
+--
+-- VERIFICATION CHECKLIST (Review & update via Admin CMS before publishing):
+--   1. social_links: GitHub URL currently uses github.com/thirukailash — verify
+--      whether it should be https://github.com/thirukailashdevil-cloud
+--   2. social_links: LinkedIn, Instagram, Facebook URLs use placeholder handles
+--   3. experiences: Zovial Imperium internship dates (July 2026 - August 2026)
+--      and Coding Club leadership details — confirm exact dates & role metrics
+--   4. achievements: Confirm certificate files are uploaded via Admin CMS
+--   5. resumes: Default /resume/thirukailash-resume.pdf is a minimal stub PDF;
+--      upload your complete production resume PDF via /admin/resume
+--   6. projects: Add real GitHub repository URLs and live demo URLs as available
 -- ==============================================================================
 
 -- 1. PROFILE
@@ -25,7 +36,7 @@ INSERT INTO public.profiles (
   'Chennai, Tamil Nadu, India',
   'thirukailashdevil@gmail.com',
   'Discipline Beyond Code',
-  NULL, -- Fallback to dynamic monogram until photograph is uploaded
+  NULL,
   'Available for Internships & Projects',
   'available'
 ) ON CONFLICT (id) DO UPDATE SET
@@ -45,42 +56,42 @@ INSERT INTO public.skill_categories (id, name, display_order) VALUES
   ('c1000000-0000-0000-0000-000000000007', 'UI/UX Design', 7)
 ON CONFLICT (id) DO NOTHING;
 
--- 3. SKILLS
-INSERT INTO public.skills (category_id, name, icon, is_featured, display_order, is_enabled) VALUES
-  -- Frontend
+-- 3. SKILLS (Idempotent insert via WHERE NOT EXISTS)
+INSERT INTO public.skills (category_id, name, icon, is_featured, display_order, is_enabled)
+SELECT v.category_id::uuid, v.name, v.icon, v.is_featured, v.display_order, v.is_enabled
+FROM (VALUES
   ('c1000000-0000-0000-0000-000000000001', 'React.js', 'Atom', true, 1, true),
   ('c1000000-0000-0000-0000-000000000001', 'Next.js App Router', 'Globe', true, 2, true),
   ('c1000000-0000-0000-0000-000000000001', 'Tailwind CSS', 'Palette', true, 3, true),
   ('c1000000-0000-0000-0000-000000000001', 'HTML5 & Modern CSS3', 'Code2', false, 4, true),
   ('c1000000-0000-0000-0000-000000000001', 'Framer Motion', 'Sparkles', true, 5, true),
-  
-  -- Backend
+
   ('c1000000-0000-0000-0000-000000000002', 'Node.js', 'Server', true, 1, true),
   ('c1000000-0000-0000-0000-000000000002', 'Express.js', 'Workflow', false, 2, true),
   ('c1000000-0000-0000-0000-000000000002', 'RESTful API Architecture', 'Network', true, 3, true),
   ('c1000000-0000-0000-0000-000000000002', 'Authentication & SSR Security', 'ShieldCheck', true, 4, true),
 
-  -- Programming Languages
   ('c1000000-0000-0000-0000-000000000003', 'TypeScript', 'FileCode', true, 1, true),
   ('c1000000-0000-0000-0000-000000000003', 'JavaScript (ES6+)', 'FileJson', true, 2, true),
   ('c1000000-0000-0000-0000-000000000003', 'SQL', 'Database', false, 3, true),
   ('c1000000-0000-0000-0000-000000000003', 'Python', 'Terminal', false, 4, true),
 
-  -- Database Management
   ('c1000000-0000-0000-0000-000000000005', 'PostgreSQL', 'Database', true, 1, true),
   ('c1000000-0000-0000-0000-000000000005', 'Supabase', 'Zap', true, 2, true),
   ('c1000000-0000-0000-0000-000000000005', 'Database Modeling & RLS', 'Lock', false, 3, true),
 
-  -- Development Tools
   ('c1000000-0000-0000-0000-000000000006', 'Git & GitHub', 'GitBranch', true, 1, true),
   ('c1000000-0000-0000-0000-000000000006', 'VS Code', 'Laptop', false, 2, true),
   ('c1000000-0000-0000-0000-000000000006', 'Postman', 'Send', false, 3, true),
-  ('c1000000-0000-0000-0000-000000000006', 'Render Deployment', 'Cloud', true, 4, true),
+  ('c1000000-0000-0000-0000-000000000006', 'Vercel Deployment', 'Cloud', true, 4, true),
 
-  -- UI/UX Design
   ('c1000000-0000-0000-0000-000000000007', 'Figma Wireframing', 'Figma', false, 1, true),
   ('c1000000-0000-0000-0000-000000000007', 'Design Systems & Tokens', 'Component', false, 2, true)
-ON CONFLICT DO NOTHING;
+) AS v(category_id, name, icon, is_featured, display_order, is_enabled)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.skills s
+  WHERE s.category_id = v.category_id::uuid AND s.name = v.name
+);
 
 -- 4. PROJECTS
 INSERT INTO public.projects (
@@ -391,14 +402,19 @@ INSERT INTO public.resumes (
 )
 ON CONFLICT (id) DO NOTHING;
 
--- 9. SOCIAL LINKS
-INSERT INTO public.social_links (platform, url, icon, display_order, is_visible) VALUES
-  ('GitHub', 'https://github.com/thirukailash', 'Github', 1, true),
+-- 9. SOCIAL LINKS (Idempotent insert; verify handles in Admin CMS!)
+INSERT INTO public.social_links (platform, url, icon, display_order, is_visible)
+SELECT v.platform, v.url, v.icon, v.display_order, v.is_visible
+FROM (VALUES
+  ('GitHub', 'https://github.com/thirukailashdevil-cloud', 'Github', 1, true),
   ('LinkedIn', 'https://linkedin.com/in/thirukailash', 'Linkedin', 2, true),
   ('Instagram', 'https://instagram.com/thirukailash', 'Instagram', 3, true),
   ('Facebook', 'https://facebook.com/thirukailash', 'Facebook', 4, true),
   ('Email', 'mailto:thirukailashdevil@gmail.com', 'Mail', 5, true)
-ON CONFLICT DO NOTHING;
+) AS v(platform, url, icon, display_order, is_visible)
+WHERE NOT EXISTS (
+  SELECT 1 FROM public.social_links s WHERE lower(s.platform) = lower(v.platform)
+);
 
 -- 10. SITE SETTINGS
 INSERT INTO public.site_settings (key, value) VALUES
@@ -406,8 +422,7 @@ INSERT INTO public.site_settings (key, value) VALUES
     "site_name": "R.N. Thirukailash",
     "logo_text": "RT",
     "tagline": "Discipline Beyond Code",
-    "footer_credit": "Designed & Engineered by R.N. Thirukailash. All rights reserved.",
-    "favicon_url": "/favicon.ico"
+    "footer_credit": "Designed & Engineered by R.N. Thirukailash. All rights reserved."
   }'::jsonb),
   ('theme', '{
     "default_theme": "dark",
@@ -438,4 +453,3 @@ INSERT INTO public.site_settings (key, value) VALUES
   }'::jsonb)
 ON CONFLICT (key) DO UPDATE SET
   value = EXCLUDED.value;
-

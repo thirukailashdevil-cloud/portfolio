@@ -1,92 +1,138 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
-import { checkIsAdmin, logAdminActivity } from "@/lib/supabase/admin";
+import { requireAdmin, logAdminActivity } from "@/lib/supabase/admin";
+import { isValidUuid, sanitizeUrl } from "@/lib/env";
 import { revalidatePath } from "next/cache";
-import { Resume } from "@/lib/db/types";
+import type { Resume, ActionResult } from "@/lib/db/types";
 
-export async function upsertResumeAction(resumeData: Partial<Resume>) {
-  const { isAdmin } = await checkIsAdmin();
-  if (!isAdmin) return { success: false, error: "Unauthorized access." };
+export async function upsertResumeAction(
+  resumeData: Partial<Resume>
+): Promise<ActionResult<Resume>> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false, error: auth.error };
+
+  const title = (resumeData.title || "").trim();
+  const fileUrl = sanitizeUrl(resumeData.file_url, { allowRelative: true });
+  const version = (resumeData.version || "1.0").trim();
+
+  if (title.length < 2 || title.length > 180) {
+    return { success: false, error: "Resume title must be 2 to 180 characters." };
+  }
+  if (!fileUrl) {
+    return { success: false, error: "A valid resume PDF URL is required." };
+  }
 
   try {
-    const supabase = await createClient();
     const isNew = !resumeData.id;
+    if (!isNew && !isValidUuid(resumeData.id)) {
+      return { success: false, error: "Invalid resume ID." };
+    }
 
-    // If marked active, unset all other active resumes
     if (resumeData.is_active) {
-      await supabase.from("resumes").update({ is_active: false }).neq("id", resumeData.id || "00000000-0000-0000-0000-000000000000");
+      const { error: deactivateError } = await auth.supabase
+        .from("resumes")
+        .update({ is_active: false, updated_at: new Date().toISOString() })
+        .neq("id", resumeData.id || "00000000-0000-0000-0000-000000000000");
+
+      if (deactivateError) {
+        return { success: false, error: deactivateError.message };
+      }
     }
 
     const payload = {
-      title: resumeData.title?.trim() || "R.N. Thirukailash – Professional Resume",
-      file_url: resumeData.file_url || "/resume/thirukailash-resume.pdf",
-      file_size: resumeData.file_size || "150 KB",
-      version: resumeData.version || "1.0",
+      title,
+      file_url: fileUrl,
+      file_size: resumeData.file_size?.trim() || null,
+      version,
       is_active: resumeData.is_active ?? true,
       is_visible: resumeData.is_visible ?? true,
       updated_at: new Date().toISOString(),
     };
 
-    let result;
-    if (isNew) {
-      result = await supabase.from("resumes").insert(payload).select().single();
-      await logAdminActivity("CREATE", "resume", result.data?.id, { title: payload.title, version: payload.version });
-    } else {
-      result = await supabase.from("resumes").update(payload).eq("id", resumeData.id!).select().single();
-      await logAdminActivity("UPDATE", "resume", resumeData.id, { title: payload.title, version: payload.version });
-    }
+    const result = isNew
+      ? await auth.supabase.from("resumes").insert(payload).select().single()
+      : await auth.supabase
+          .from("resumes")
+          .update(payload)
+          .eq("id", resumeData.id!)
+          .select()
+          .single();
 
     if (result.error) return { success: false, error: result.error.message };
 
+    await logAdminActivity(
+      auth.supabase,
+      auth.user.id,
+      isNew ? "CREATE" : "UPDATE",
+      "resume",
+      result.data.id,
+      { title, version, is_active: payload.is_active }
+    );
+
     revalidatePath("/resume");
     revalidatePath("/");
     revalidatePath("/admin/resume");
-    return { success: true, data: result.data };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+    return { success: true, data: result.data as Resume };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to save resume record.",
+    };
   }
 }
 
-export async function setActiveResumeAction(id: string) {
-  const { isAdmin } = await checkIsAdmin();
-  if (!isAdmin) return { success: false, error: "Unauthorized access." };
+export async function setActiveResumeAction(id: string): Promise<ActionResult> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false, error: auth.error };
+  if (!isValidUuid(id)) return { success: false, error: "Invalid resume ID." };
 
   try {
-    const supabase = await createClient();
-    // Deactivate all
-    await supabase.from("resumes").update({ is_active: false }).neq("id", id);
-    // Activate target
-    const { error } = await supabase.from("resumes").update({ is_active: true }).eq("id", id);
-    if (error) return { success: false, error: error.message };
+    const { error: deactivateError } = await auth.supabase
+      .from("resumes")
+      .update({ is_active: false, updated_at: new Date().toISOString() })
+      .neq("id", id);
 
-    await logAdminActivity("SET_ACTIVE", "resume", id);
+    if (deactivateError) return { success: false, error: deactivateError.message };
+
+    const { error: activateError } = await auth.supabase
+      .from("resumes")
+      .update({ is_active: true, is_visible: true, updated_at: new Date().toISOString() })
+      .eq("id", id);
+
+    if (activateError) return { success: false, error: activateError.message };
+
+    await logAdminActivity(auth.supabase, auth.user.id, "SET_ACTIVE", "resume", id);
 
     revalidatePath("/resume");
     revalidatePath("/");
     revalidatePath("/admin/resume");
     return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to activate resume.",
+    };
   }
 }
 
-export async function deleteResumeAction(id: string) {
-  const { isAdmin } = await checkIsAdmin();
-  if (!isAdmin) return { success: false, error: "Unauthorized access." };
+export async function deleteResumeAction(id: string): Promise<ActionResult> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false, error: auth.error };
+  if (!isValidUuid(id)) return { success: false, error: "Invalid resume ID." };
 
   try {
-    const supabase = await createClient();
-    const { error } = await supabase.from("resumes").delete().eq("id", id);
+    const { error } = await auth.supabase.from("resumes").delete().eq("id", id);
     if (error) return { success: false, error: error.message };
 
-    await logAdminActivity("DELETE", "resume", id);
+    await logAdminActivity(auth.supabase, auth.user.id, "DELETE", "resume", id);
 
     revalidatePath("/resume");
     revalidatePath("/admin/resume");
     return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to delete resume.",
+    };
   }
 }
-

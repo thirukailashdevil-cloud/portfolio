@@ -1,41 +1,49 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
-import { checkIsAdmin, logAdminActivity } from "@/lib/supabase/admin";
+import { requireAdmin, logAdminActivity } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
+import type { ActionResult } from "@/lib/db/types";
 
-export async function updateSiteSettingsAction(key: string, value: Record<string, any>) {
-  const { isAdmin } = await checkIsAdmin();
-  if (!isAdmin) return { success: false, error: "Unauthorized access." };
+const ALLOWED_SETTING_KEYS = ["branding", "theme", "hero", "sections", "seo"] as const;
+
+export async function updateSiteSettingsAction(
+  key: string,
+  value: Record<string, any>
+): Promise<ActionResult> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false, error: auth.error };
+
+  if (!(ALLOWED_SETTING_KEYS as readonly string[]).includes(key)) {
+    return { success: false, error: `Unknown settings section: ${key}` };
+  }
+  if (!value || typeof value !== "object" || Array.isArray(value)) {
+    return { success: false, error: "Invalid settings payload." };
+  }
 
   try {
-    const supabase = await createClient();
-
-    const { error } = await supabase
+    const { error } = await auth.supabase
       .from("site_settings")
-      .upsert({
-        key,
-        value,
-        updated_at: new Date().toISOString(),
-      }, { onConflict: "key" });
+      .upsert(
+        {
+          key,
+          value,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "key" }
+      );
 
     if (error) return { success: false, error: error.message };
 
-    await logAdminActivity("UPDATE", "site_settings", key, { key });
+    await logAdminActivity(auth.supabase, auth.user.id, "UPDATE", "site_settings", key, { key });
 
-    revalidatePath("/");
-    revalidatePath("/about");
-    revalidatePath("/projects");
-    revalidatePath("/skills");
-    revalidatePath("/experience");
-    revalidatePath("/achievements");
-    revalidatePath("/resume");
-    revalidatePath("/contact");
+    revalidatePath("/", "layout");
     revalidatePath("/admin/website-settings");
 
     return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to save settings.",
+    };
   }
 }
-

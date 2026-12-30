@@ -1,9 +1,14 @@
 import React from "react";
-import { getSiteSettings } from "@/lib/db/queries";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import { getAdminSiteSettings } from "@/lib/db/admin-queries";
 import { SettingsManager } from "@/components/admin/SettingsManager";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminWebsiteSettingsPage() {
-  const settings = await getSiteSettings();
+  const { supabase } = await requireAdminOrRedirect();
+  const res = await getAdminSiteSettings(supabase);
 
   return (
     <div className="space-y-6">
@@ -16,8 +21,14 @@ export default async function AdminWebsiteSettingsPage() {
         </p>
       </div>
 
-      <SettingsManager initialSettings={settings} />
+      {res.status === "error" ? (
+        <AdminErrorState
+          title="Unable to load website settings"
+          message={res.error || "Database query failed."}
+        />
+      ) : (
+        <SettingsManager initialSettings={res.data} />
+      )}
     </div>
   );
 }
-

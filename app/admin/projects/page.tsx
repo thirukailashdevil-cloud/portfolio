@@ -1,27 +1,14 @@
 import React from "react";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { Project } from "@/lib/db/types";
-import { DEFAULT_PROJECTS } from "@/lib/db/queries";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import { getAdminProjects } from "@/lib/db/admin-queries";
 import { ProjectsManager } from "@/components/admin/ProjectsManager";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminProjectsPage() {
-  let projects: Project[] = DEFAULT_PROJECTS;
-
-  if (isSupabaseConfigured()) {
-    try {
-      const supabase = await createClient();
-      const { data, error } = await supabase
-        .from("projects")
-        .select("*")
-        .order("display_order", { ascending: true });
-
-      if (!error && data && data.length > 0) {
-        projects = data as Project[];
-      }
-    } catch {
-      projects = DEFAULT_PROJECTS;
-    }
-  }
+  const { supabase } = await requireAdminOrRedirect();
+  const projectsRes = await getAdminProjects(supabase);
 
   return (
     <div className="space-y-6">
@@ -34,8 +21,14 @@ export default async function AdminProjectsPage() {
         </p>
       </div>
 
-      <ProjectsManager initialProjects={projects} />
+      {projectsRes.status === "error" ? (
+        <AdminErrorState
+          title="Unable to load projects"
+          message={projectsRes.error || "Database query failed."}
+        />
+      ) : (
+        <ProjectsManager initialProjects={projectsRes.data} />
+      )}
     </div>
   );
 }
-

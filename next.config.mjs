@@ -17,13 +17,11 @@ const nextConfig = {
       },
     ],
   },
-  // Ensure we allow headers needed for multi-domain routing & cookies
   experimental: {
     serverActions: {
-      bodySizeLimit: "10mb",
+      bodySizeLimit: "2mb",
     },
   },
 };
 
 export default nextConfig;
-

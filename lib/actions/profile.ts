@@ -1,53 +1,96 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
-import { checkIsAdmin, logAdminActivity } from "@/lib/supabase/admin";
+import { requireAdmin, logAdminActivity } from "@/lib/supabase/admin";
+import { sanitizeUrl } from "@/lib/env";
 import { revalidatePath } from "next/cache";
-import { Profile } from "@/lib/db/types";
+import type { Profile, ActionResult } from "@/lib/db/types";
 
-export async function updateProfileAction(profileData: Partial<Profile>) {
-  const { isAdmin } = await checkIsAdmin();
-  if (!isAdmin) return { success: false, error: "Unauthorized access." };
+const VALID_AVAILABILITY = ["available", "busy", "open"] as const;
+
+export async function updateProfileAction(
+  profileData: Partial<Profile>
+): Promise<ActionResult<Profile>> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false, error: auth.error };
+
+  const fullName = (profileData.full_name || "").trim();
+  const title = (profileData.title || "").trim();
+  const bio = (profileData.bio || "").trim();
+  const shortIntro = (profileData.short_intro || "").trim();
+  const location = (profileData.location || "").trim();
+  const email = (profileData.email || "").trim();
+
+  if (fullName.length < 2 || fullName.length > 120) {
+    return { success: false, error: "Full name must be 2 to 120 characters." };
+  }
+  if (!title || !bio || !shortIntro || !location) {
+    return { success: false, error: "Title, intro, bio, and location are required." };
+  }
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    return { success: false, error: "Please provide a valid email address." };
+  }
+
+  const avatarUrl = profileData.avatar_url?.trim()
+    ? sanitizeUrl(profileData.avatar_url, { allowRelative: true })
+    : null;
+  if (profileData.avatar_url?.trim() && !avatarUrl) {
+    return { success: false, error: "Invalid avatar image URL." };
+  }
+
+  const availabilityStatus = VALID_AVAILABILITY.includes(profileData.availability_status as any)
+    ? profileData.availability_status!
+    : "available";
+
+  const payload = {
+    full_name: fullName,
+    title,
+    bio,
+    short_intro: shortIntro,
+    location,
+    email,
+    brand_statement: profileData.brand_statement?.trim() || "Discipline Beyond Code",
+    avatar_url: avatarUrl,
+    hero_badge: profileData.hero_badge?.trim() || "Available for Opportunities",
+    availability_status: availabilityStatus,
+    updated_at: new Date().toISOString(),
+  };
 
   try {
-    const supabase = await createClient();
+    const { data: existing, error: lookupError } = await auth.supabase
+      .from("profiles")
+      .select("id")
+      .limit(1)
+      .maybeSingle();
 
-    const payload = {
-      full_name: profileData.full_name?.trim(),
-      title: profileData.title?.trim(),
-      bio: profileData.bio?.trim(),
-      short_intro: profileData.short_intro?.trim(),
-      location: profileData.location?.trim(),
-      email: profileData.email?.trim(),
-      brand_statement: profileData.brand_statement?.trim() || "Discipline Beyond Code",
-      avatar_url: profileData.avatar_url || null,
-      hero_badge: profileData.hero_badge || "Available for Opportunities",
-      availability_status: profileData.availability_status || "available",
-      updated_at: new Date().toISOString(),
-    };
+    if (lookupError) return { success: false, error: lookupError.message };
 
-    // If profile exists, update; otherwise insert
-    const { data: existing } = await supabase.from("profiles").select("id").limit(1).maybeSingle();
-
-    let result;
-    if (existing?.id) {
-      result = await supabase.from("profiles").update(payload).eq("id", existing.id).select().single();
-    } else {
-      result = await supabase.from("profiles").insert(payload).select().single();
-    }
+    const result = existing?.id
+      ? await auth.supabase
+          .from("profiles")
+          .update(payload)
+          .eq("id", existing.id)
+          .select()
+          .single()
+      : await auth.supabase.from("profiles").insert(payload).select().single();
 
     if (result.error) return { success: false, error: result.error.message };
 
-    await logAdminActivity("UPDATE", "profile", result.data?.id, { name: payload.full_name });
+    await logAdminActivity(auth.supabase, auth.user.id, "UPDATE", "profile", result.data.id, {
+      name: fullName,
+    });
 
     revalidatePath("/");
     revalidatePath("/about");
+    revalidatePath("/resume");
+    revalidatePath("/contact");
     revalidatePath("/admin/profile");
     revalidatePath("/admin/dashboard");
 
-    return { success: true, data: result.data };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+    return { success: true, data: result.data as Profile };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to update profile.",
+    };
   }
 }
-

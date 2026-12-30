@@ -1,19 +1,45 @@
+import { redirect } from "next/navigation";
+import type { User, SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "./server";
-import { cookies } from "next/headers";
+import { getSupabaseConfig } from "@/lib/env";
 
-export async function checkIsAdmin(): Promise<{ isAdmin: boolean; user: any | null }> {
-  try {
-    const isPlaceholder = !process.env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL.includes("placeholder");
-    if (isPlaceholder && process.env.NODE_ENV !== "production") {
-      const cookieStore = await cookies();
-      if (cookieStore.get("dev_admin_session")?.value === "true") {
-        return {
-          isAdmin: true,
-          user: { id: "dev-admin-id", email: "thirukailashdevil@gmail.com" },
-        };
-      }
+export interface AdminRecord {
+  id: string;
+  email: string;
+  role: string;
+}
+
+export type RequireAdminResult =
+  | {
+      ok: true;
+      user: User;
+      admin: AdminRecord;
+      supabase: SupabaseClient;
     }
+  | {
+      ok: false;
+      error: string;
+      status: 401 | 403 | 503;
+      unconfigured?: boolean;
+    };
 
+/**
+ * Centralized server-side administrator verification.
+ * Always verifies the JWT with Supabase Auth (getUser) AND verifies membership
+ * in public.admin_users. Never trusts client-side state or dev cookies.
+ */
+export async function requireAdmin(): Promise<RequireAdminResult> {
+  const config = getSupabaseConfig();
+  if (!config.isConfigured) {
+    return {
+      ok: false,
+      error: "Supabase is not configured. Add NEXT_PUBLIC_SUPABASE_URL and NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY.",
+      status: 503,
+      unconfigured: true,
+    };
+  }
+
+  try {
     const supabase = await createClient();
     const {
       data: { user },
@@ -21,48 +47,101 @@ export async function checkIsAdmin(): Promise<{ isAdmin: boolean; user: any | nu
     } = await supabase.auth.getUser();
 
     if (userError || !user) {
-      return { isAdmin: false, user: null };
+      return {
+        ok: false,
+        error: "Authentication required. Please sign in as an administrator.",
+        status: 401,
+      };
     }
 
-    // Check admin_users table
     const { data: adminRecord, error: adminError } = await supabase
       .from("admin_users")
-      .select("id, role")
+      .select("id, email, role")
       .eq("id", user.id)
-      .single();
+      .maybeSingle();
 
-    if (adminError || !adminRecord) {
-      return { isAdmin: false, user };
+    if (adminError) {
+      console.error("[auth] Failed to verify admin_users membership:", adminError.message);
+      return {
+        ok: false,
+        error: "Failed to verify administrator permissions.",
+        status: 403,
+      };
     }
 
-    return { isAdmin: true, user };
+    if (!adminRecord) {
+      return {
+        ok: false,
+        error: "Access denied. This account is not an authorized administrator.",
+        status: 403,
+      };
+    }
+
+    return {
+      ok: true,
+      user,
+      admin: adminRecord as AdminRecord,
+      supabase,
+    };
   } catch (error) {
-    console.error("Error verifying admin status:", error);
-    return { isAdmin: false, user: null };
+    console.error("[auth] Unexpected error in requireAdmin:", error instanceof Error ? error.message : "unknown");
+    return {
+      ok: false,
+      error: "Authentication service error.",
+      status: 503,
+    };
   }
 }
 
+/**
+ * Helper for protected Admin Server Component pages.
+ * Redirects unauthenticated or non-admin users to /admin/login cleanly.
+ */
+export async function requireAdminOrRedirect(): Promise<{
+  user: User;
+  admin: AdminRecord;
+  supabase: SupabaseClient;
+}> {
+  const auth = await requireAdmin();
+  if (!auth.ok) {
+    if (auth.unconfigured) {
+      redirect("/admin/login?error=supabase_unconfigured");
+    }
+    if (auth.status === 403) {
+      redirect("/admin/login?error=unauthorized");
+    }
+    redirect("/admin/login");
+  }
+  return {
+    user: auth.user,
+    admin: auth.admin,
+    supabase: auth.supabase,
+  };
+}
+
+/**
+ * Writes an audit log record using an already-verified admin Supabase client.
+ */
 export async function logAdminActivity(
+  supabase: SupabaseClient,
+  adminId: string,
   action: string,
   entityType: string,
   entityId?: string | null,
-  details: Record<string, any> = {}
+  details: Record<string, unknown> = {}
 ) {
   try {
-    const supabase = await createClient();
-    const {
-      data: { user },
-    } = await supabase.auth.getUser();
-
-    await supabase.from("admin_activity_logs").insert({
-      admin_id: user?.id || null,
+    const { error } = await supabase.from("admin_activity_logs").insert({
+      admin_id: adminId,
       action,
       entity_type: entityType,
       entity_id: entityId || null,
       details,
     });
+    if (error) {
+      console.error("[audit] Failed to insert admin_activity_logs:", error.message);
+    }
   } catch (error) {
-    console.error("Failed to write admin activity log:", error);
+    console.error("[audit] Unexpected audit log error:", error instanceof Error ? error.message : "unknown");
   }
 }
-

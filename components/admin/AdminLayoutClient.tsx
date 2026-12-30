@@ -4,19 +4,28 @@ import React, { useState } from "react";
 import { usePathname } from "next/navigation";
 import { AdminSidebar } from "./AdminSidebar";
 import { AdminHeader } from "./AdminHeader";
-import { DevDomainSwitcher } from "@/components/public/DevDomainSwitcher";
+import { RouteTransition } from "@/components/motion/RouteTransition";
+import { AlertTriangle } from "lucide-react";
 
-export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
+export function AdminLayoutClient({
+  children,
+  supabaseConfigured = true,
+}: {
+  children: React.ReactNode;
+  supabaseConfigured?: boolean;
+}) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // If on /login or /admin/login, render without sidebar/header
-  if (pathname === "/login" || pathname === "/admin/login") {
+  // Auth views render cleanly without CMS chrome
+  if (
+    pathname === "/admin/login" ||
+    pathname === "/admin/reset-password"
+  ) {
     return <>{children}</>;
   }
 
-  // Derive title from pathname
   const getHeaderInfo = () => {
     const clean = pathname.replace(/^\/admin/, "");
     switch (clean) {
@@ -33,11 +42,11 @@ export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
       case "/education":
         return { title: "Education Management", subtitle: "Degrees, academic status, and institutions" };
       case "/achievements":
-        return { title: "Achievements & Accolades", subtitle: "Martial arts titles and championships" };
+        return { title: "Achievements & Accolades", subtitle: "Martial arts titles and certificates" };
       case "/resume":
         return { title: "Resume Versioning", subtitle: "Upload and publish active PDF resumes" };
       case "/messages":
-        return { title: "Contact Inquiries", subtitle: "Review and respond to visitor messages" };
+        return { title: "Contact Inquiries", subtitle: "Review and manage visitor messages" };
       case "/social-links":
         return { title: "Social Links Directory", subtitle: "Manage public profiles and connections" };
       case "/website-settings":
@@ -53,13 +62,13 @@ export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-background">
-      {/* Sidebar */}
       <AdminSidebar
         collapsed={collapsed}
         setCollapsed={setCollapsed}
+        mobileOpen={mobileOpen}
+        setMobileOpen={setMobileOpen}
       />
 
-      {/* Main Content Area */}
       <div
         className={`transition-all duration-300 flex flex-col min-h-screen ${
           collapsed ? "sm:pl-20" : "sm:pl-64"
@@ -68,13 +77,22 @@ export function AdminLayoutClient({ children }: { children: React.ReactNode }) {
         <AdminHeader
           title={title}
           subtitle={subtitle}
-          onMobileMenuToggle={() => setMobileOpen(!mobileOpen)}
+          onMobileMenuToggle={() => setMobileOpen((v) => !v)}
         />
-        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">
-          {children}
+        <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">
+          {!supabaseConfigured && (
+            <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs text-amber-700 dark:text-amber-300 flex items-center gap-2.5">
+              <AlertTriangle className="w-4 h-4 shrink-0" />
+              <span>
+                Supabase environment variables are missing or contain placeholders. Configure{" "}
+                <code className="font-mono">NEXT_PUBLIC_SUPABASE_URL</code> and{" "}
+                <code className="font-mono">NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY</code>.
+              </span>
+            </div>
+          )}
+          <RouteTransition variant="admin">{children}</RouteTransition>
         </main>
       </div>
     </div>
   );
 }
-

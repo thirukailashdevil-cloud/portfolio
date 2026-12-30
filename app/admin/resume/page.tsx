@@ -1,27 +1,14 @@
 import React from "react";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { Resume } from "@/lib/db/types";
-import { DEFAULT_RESUME } from "@/lib/db/queries";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import { getAdminResumes } from "@/lib/db/admin-queries";
 import { ResumeManager } from "@/components/admin/ResumeManager";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminResumePage() {
-  let resumes: Resume[] = [DEFAULT_RESUME];
-
-  if (isSupabaseConfigured()) {
-    try {
-      const supabase = await createClient();
-      const { data } = await supabase
-        .from("resumes")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (data && data.length > 0) {
-        resumes = data as Resume[];
-      }
-    } catch {
-      resumes = [DEFAULT_RESUME];
-    }
-  }
+  const { supabase } = await requireAdminOrRedirect();
+  const res = await getAdminResumes(supabase);
 
   return (
     <div className="space-y-6">
@@ -30,12 +17,18 @@ export default async function AdminResumePage() {
           Resume Versioning & Publishing
         </h2>
         <p className="text-xs text-muted">
-          Upload PDF resumes to Supabase Storage, maintain version archives, and select the single active resume downloaded on the public site.
+          Upload PDF resumes directly to Supabase Storage via signed URLs, maintain version archives, and select the active public resume.
         </p>
       </div>
 
-      <ResumeManager initialResumes={resumes} />
+      {res.status === "error" ? (
+        <AdminErrorState
+          title="Unable to load resumes"
+          message={res.error || "Database query failed."}
+        />
+      ) : (
+        <ResumeManager initialResumes={res.data} />
+      )}
     </div>
   );
 }
-

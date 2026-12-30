@@ -1,69 +1,125 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
-import { checkIsAdmin, logAdminActivity } from "@/lib/supabase/admin";
+import { requireAdmin, logAdminActivity } from "@/lib/supabase/admin";
+import { isValidUuid, sanitizeUrl } from "@/lib/env";
 import { revalidatePath } from "next/cache";
-import { Achievement } from "@/lib/db/types";
+import type { Achievement, ActionResult } from "@/lib/db/types";
 
-export async function upsertAchievementAction(achData: Partial<Achievement>) {
-  const { isAdmin } = await checkIsAdmin();
-  if (!isAdmin) return { success: false, error: "Unauthorized access." };
+function sanitizeCertificateRef(raw: string | null | undefined): string | null {
+  if (!raw || !raw.trim()) return null;
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("private:")) {
+    const path = trimmed.slice("private:".length);
+    if (path.includes("..") || path.startsWith("/") || !/^certificates\/[a-zA-Z0-9._\-/]+$/.test(path)) {
+      return null;
+    }
+    return trimmed;
+  }
+  return sanitizeUrl(trimmed, { allowRelative: true });
+}
+
+export async function upsertAchievementAction(
+  achData: Partial<Achievement>
+): Promise<ActionResult<Achievement>> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false, error: auth.error };
+
+  const title = (achData.title || "").trim();
+  const category = (achData.category || "Martial Arts").trim();
+  const description = (achData.description || "").trim();
+  const date = (achData.date || "").trim();
+  const organization = (achData.organization || "").trim();
+
+  if (title.length < 2 || title.length > 180) {
+    return { success: false, error: "Title must be 2 to 180 characters." };
+  }
+  if (!description || description.length < 5) {
+    return { success: false, error: "Description must be at least 5 characters." };
+  }
+  if (!date || !organization) {
+    return { success: false, error: "Date and organization are required." };
+  }
+
+  const certUrl = sanitizeCertificateRef(achData.certificate_url);
+  if (achData.certificate_url?.trim() && !certUrl) {
+    return { success: false, error: "Invalid certificate URL or storage reference." };
+  }
+
+  const payload = {
+    title,
+    category,
+    description,
+    date,
+    organization,
+    certificate_url: certUrl,
+    photos: (achData.photos || [])
+      .map((p) => sanitizeUrl(p, { allowRelative: true }))
+      .filter((p): p is string => Boolean(p)),
+    is_featured: Boolean(achData.is_featured),
+    display_order: Number.isFinite(achData.display_order) ? Number(achData.display_order) : 0,
+    is_visible: achData.is_visible ?? true,
+    updated_at: new Date().toISOString(),
+  };
 
   try {
-    const supabase = await createClient();
     const isNew = !achData.id;
-
-    const payload = {
-      title: achData.title?.trim(),
-      category: achData.category || "Martial Arts",
-      description: achData.description?.trim(),
-      date: achData.date?.trim(),
-      organization: achData.organization?.trim(),
-      certificate_url: achData.certificate_url || null,
-      photos: achData.photos || [],
-      is_featured: achData.is_featured ?? false,
-      display_order: achData.display_order ?? 0,
-      is_visible: achData.is_visible ?? true,
-      updated_at: new Date().toISOString(),
-    };
-
-    let result;
-    if (isNew) {
-      result = await supabase.from("achievements").insert(payload).select().single();
-      await logAdminActivity("CREATE", "achievement", result.data?.id, { title: payload.title });
-    } else {
-      result = await supabase.from("achievements").update(payload).eq("id", achData.id!).select().single();
-      await logAdminActivity("UPDATE", "achievement", achData.id, { title: payload.title });
+    if (!isNew && !isValidUuid(achData.id)) {
+      return { success: false, error: "Invalid achievement ID." };
     }
+
+    const result = isNew
+      ? await auth.supabase.from("achievements").insert(payload).select().single()
+      : await auth.supabase
+          .from("achievements")
+          .update(payload)
+          .eq("id", achData.id!)
+          .select()
+          .single();
 
     if (result.error) return { success: false, error: result.error.message };
 
+    await logAdminActivity(
+      auth.supabase,
+      auth.user.id,
+      isNew ? "CREATE" : "UPDATE",
+      "achievement",
+      result.data.id,
+      { title }
+    );
+
     revalidatePath("/");
     revalidatePath("/achievements");
     revalidatePath("/admin/achievements");
-    return { success: true, data: result.data };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+    revalidatePath("/admin/dashboard");
+    return { success: true, data: result.data as Achievement };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to save achievement.",
+    };
   }
 }
 
-export async function deleteAchievementAction(id: string) {
-  const { isAdmin } = await checkIsAdmin();
-  if (!isAdmin) return { success: false, error: "Unauthorized access." };
+export async function deleteAchievementAction(id: string): Promise<ActionResult> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false, error: auth.error };
+  if (!isValidUuid(id)) return { success: false, error: "Invalid achievement ID." };
 
   try {
-    const supabase = await createClient();
-    const { error } = await supabase.from("achievements").delete().eq("id", id);
+    const { error } = await auth.supabase.from("achievements").delete().eq("id", id);
     if (error) return { success: false, error: error.message };
 
-    await logAdminActivity("DELETE", "achievement", id);
+    await logAdminActivity(auth.supabase, auth.user.id, "DELETE", "achievement", id);
 
     revalidatePath("/");
     revalidatePath("/achievements");
     revalidatePath("/admin/achievements");
+    revalidatePath("/admin/dashboard");
     return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to delete achievement.",
+    };
   }
 }
-

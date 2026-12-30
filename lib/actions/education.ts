@@ -1,67 +1,104 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
-import { checkIsAdmin, logAdminActivity } from "@/lib/supabase/admin";
+import { requireAdmin, logAdminActivity } from "@/lib/supabase/admin";
+import { isValidUuid, sanitizeUrl } from "@/lib/env";
 import { revalidatePath } from "next/cache";
-import { Education } from "@/lib/db/types";
+import type { Education, ActionResult } from "@/lib/db/types";
 
-export async function upsertEducationAction(eduData: Partial<Education>) {
-  const { isAdmin } = await checkIsAdmin();
-  if (!isAdmin) return { success: false, error: "Unauthorized access." };
+export async function upsertEducationAction(
+  eduData: Partial<Education>
+): Promise<ActionResult<Education>> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false, error: auth.error };
+
+  const institution = (eduData.institution || "").trim();
+  const degree = (eduData.degree || "").trim();
+  const startYear = (eduData.start_year || "").trim();
+  const graduationYear = (eduData.graduation_year || "").trim();
+
+  if (institution.length < 2 || institution.length > 200) {
+    return { success: false, error: "Institution name must be 2 to 200 characters." };
+  }
+  if (degree.length < 2 || degree.length > 200) {
+    return { success: false, error: "Degree must be 2 to 200 characters." };
+  }
+  if (!startYear || !graduationYear) {
+    return { success: false, error: "Start year and graduation year are required." };
+  }
+
+  const payload = {
+    institution,
+    degree,
+    department: eduData.department?.trim() || null,
+    start_year: startYear,
+    graduation_year: graduationYear,
+    current_status: eduData.current_status?.trim() || "In Progress",
+    description: eduData.description?.trim() || null,
+    institution_logo_url: sanitizeUrl(eduData.institution_logo_url, { allowRelative: true }),
+    display_order: Number.isFinite(eduData.display_order) ? Number(eduData.display_order) : 0,
+    is_visible: eduData.is_visible ?? true,
+    updated_at: new Date().toISOString(),
+  };
 
   try {
-    const supabase = await createClient();
     const isNew = !eduData.id;
-
-    const payload = {
-      institution: eduData.institution?.trim(),
-      degree: eduData.degree?.trim(),
-      department: eduData.department?.trim() || null,
-      start_year: eduData.start_year?.trim(),
-      graduation_year: eduData.graduation_year?.trim(),
-      current_status: eduData.current_status?.trim() || "Expected Graduation: 2027",
-      description: eduData.description?.trim() || null,
-      institution_logo_url: eduData.institution_logo_url || null,
-      display_order: eduData.display_order ?? 0,
-      is_visible: eduData.is_visible ?? true,
-      updated_at: new Date().toISOString(),
-    };
-
-    let result;
-    if (isNew) {
-      result = await supabase.from("education").insert(payload).select().single();
-      await logAdminActivity("CREATE", "education", result.data?.id, { institution: payload.institution });
-    } else {
-      result = await supabase.from("education").update(payload).eq("id", eduData.id!).select().single();
-      await logAdminActivity("UPDATE", "education", eduData.id, { institution: payload.institution });
+    if (!isNew && !isValidUuid(eduData.id)) {
+      return { success: false, error: "Invalid education ID." };
     }
+
+    const result = isNew
+      ? await auth.supabase.from("education").insert(payload).select().single()
+      : await auth.supabase
+          .from("education")
+          .update(payload)
+          .eq("id", eduData.id!)
+          .select()
+          .single();
 
     if (result.error) return { success: false, error: result.error.message };
 
+    await logAdminActivity(
+      auth.supabase,
+      auth.user.id,
+      isNew ? "CREATE" : "UPDATE",
+      "education",
+      result.data.id,
+      { institution, degree }
+    );
+
     revalidatePath("/about");
+    revalidatePath("/resume");
     revalidatePath("/admin/education");
-    return { success: true, data: result.data };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+    revalidatePath("/admin/dashboard");
+    return { success: true, data: result.data as Education };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to save education record.",
+    };
   }
 }
 
-export async function deleteEducationAction(id: string) {
-  const { isAdmin } = await checkIsAdmin();
-  if (!isAdmin) return { success: false, error: "Unauthorized access." };
+export async function deleteEducationAction(id: string): Promise<ActionResult> {
+  const auth = await requireAdmin();
+  if (!auth.ok) return { success: false, error: auth.error };
+  if (!isValidUuid(id)) return { success: false, error: "Invalid education ID." };
 
   try {
-    const supabase = await createClient();
-    const { error } = await supabase.from("education").delete().eq("id", id);
+    const { error } = await auth.supabase.from("education").delete().eq("id", id);
     if (error) return { success: false, error: error.message };
 
-    await logAdminActivity("DELETE", "education", id);
+    await logAdminActivity(auth.supabase, auth.user.id, "DELETE", "education", id);
 
     revalidatePath("/about");
+    revalidatePath("/resume");
     revalidatePath("/admin/education");
+    revalidatePath("/admin/dashboard");
     return { success: true };
-  } catch (error: any) {
-    return { success: false, error: error.message };
+  } catch (error) {
+    return {
+      success: false,
+      error: error instanceof Error ? error.message : "Failed to delete education record.",
+    };
   }
 }
-

@@ -171,7 +171,23 @@ export interface DashboardStats {
   draftProjects: number;
   totalSkills: number;
   experienceEntries: number;
+  educationEntries: number;
   achievements: number;
   unreadMessages: number;
+}
+
+export type QueryStatus = "ok" | "empty" | "unconfigured" | "error";
+
+export interface QueryResult<T> {
+  data: T;
+  status: QueryStatus;
+  error: string | null;
+}
+
+export interface ActionResult<T = undefined> {
+  success: boolean;
+  data?: T;
+  error?: string;
+  message?: string;
 }
 

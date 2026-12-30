@@ -1,26 +1,14 @@
 import React from "react";
-import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
-import { ContactMessage } from "@/lib/db/types";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import { getAdminMessages } from "@/lib/db/admin-queries";
 import { MessagesManager } from "@/components/admin/MessagesManager";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminMessagesPage() {
-  let messages: ContactMessage[] = [];
-
-  if (isSupabaseConfigured()) {
-    try {
-      const supabase = await createClient();
-      const { data } = await supabase
-        .from("contact_messages")
-        .select("*")
-        .order("created_at", { ascending: false });
-
-      if (data) {
-        messages = data as ContactMessage[];
-      }
-    } catch {
-      messages = [];
-    }
-  }
+  const { supabase } = await requireAdminOrRedirect();
+  const res = await getAdminMessages(supabase);
 
   return (
     <div className="space-y-6">
@@ -33,8 +21,14 @@ export default async function AdminMessagesPage() {
         </p>
       </div>
 
-      <MessagesManager initialMessages={messages} />
+      {res.status === "error" ? (
+        <AdminErrorState
+          title="Unable to load contact messages"
+          message={res.error || "Database query failed."}
+        />
+      ) : (
+        <MessagesManager initialMessages={res.data} />
+      )}
     </div>
   );
 }
-

@@ -1,9 +1,14 @@
 import React from "react";
-import { getAchievements } from "@/lib/db/queries";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import { getAdminAchievements } from "@/lib/db/admin-queries";
 import { AchievementsManager } from "@/components/admin/AchievementsManager";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminAchievementsPage() {
-  const achievements = await getAchievements();
+  const { supabase } = await requireAdminOrRedirect();
+  const res = await getAdminAchievements(supabase);
 
   return (
     <div className="space-y-6">
@@ -12,12 +17,18 @@ export default async function AdminAchievementsPage() {
           Achievements & Accolades CMS
         </h2>
         <p className="text-xs text-muted">
-          Manage martial arts Dan belts, state tournament honors, certificate uploads, and competitive highlights.
+          Manage martial arts Dan belts, state tournament honors, public or private certificates, and competitive highlights.
         </p>
       </div>
 
-      <AchievementsManager initialAchievements={achievements} />
+      {res.status === "error" ? (
+        <AdminErrorState
+          title="Unable to load achievements"
+          message={res.error || "Database query failed."}
+        />
+      ) : (
+        <AchievementsManager initialAchievements={res.data} />
+      )}
     </div>
   );
 }
-

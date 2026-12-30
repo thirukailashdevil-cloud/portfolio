@@ -3,18 +3,24 @@
 import * as React from "react";
 import { useTheme } from "next-themes";
 import { Sun, Moon } from "lucide-react";
+import { motion, AnimatePresence } from "framer-motion";
+import { MOTION_EASE } from "@/lib/motion";
+
+const emptySubscribe = () => () => {};
 
 export function ThemeToggle({ className = "" }: { className?: string }) {
-  const { theme, setTheme, resolvedTheme } = useTheme();
-  const [mounted, setMounted] = React.useState(false);
-
-  React.useEffect(() => {
-    setMounted(true);
-  }, []);
+  const { setTheme, resolvedTheme } = useTheme();
+  const mounted = React.useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false
+  );
 
   if (!mounted) {
     return (
-      <div className={`w-9 h-9 rounded-lg border border-border bg-card/50 flex items-center justify-center opacity-70 ${className}`}>
+      <div
+        className={`w-9 h-9 rounded-xl border border-border bg-card/50 flex items-center justify-center opacity-70 ${className}`}
+      >
         <span className="w-4 h-4" />
       </div>
     );
@@ -23,18 +29,38 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
   const isDark = resolvedTheme === "dark";
 
   return (
-    <button
+    <motion.button
+      type="button"
+      whileHover={{ scale: 1.05 }}
+      whileTap={{ scale: 0.94 }}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className={`relative p-2 rounded-xl border border-border bg-card/60 backdrop-blur-md text-foreground hover:bg-muted-background transition-all hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 ${className}`}
+      className={`relative w-9 h-9 flex items-center justify-center rounded-xl border border-border bg-card/60 backdrop-blur-md text-foreground hover:bg-muted-background transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 overflow-hidden ${className}`}
       aria-label="Toggle theme"
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
-      {isDark ? (
-        <Sun className="w-4 h-4 text-amber-400 transition-transform rotate-0" />
-      ) : (
-        <Moon className="w-4 h-4 text-sky-500 transition-transform rotate-0" />
-      )}
-    </button>
+      <AnimatePresence mode="wait" initial={false}>
+        {isDark ? (
+          <motion.span
+            key="sun"
+            initial={{ rotate: -45, scale: 0.7, opacity: 0 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1 }}
+            exit={{ rotate: 45, scale: 0.7, opacity: 0 }}
+            transition={{ duration: 0.18, ease: MOTION_EASE.snappy }}
+          >
+            <Sun className="w-4 h-4 text-amber-400" />
+          </motion.span>
+        ) : (
+          <motion.span
+            key="moon"
+            initial={{ rotate: 45, scale: 0.7, opacity: 0 }}
+            animate={{ rotate: 0, scale: 1, opacity: 1 }}
+            exit={{ rotate: -45, scale: 0.7, opacity: 0 }}
+            transition={{ duration: 0.18, ease: MOTION_EASE.snappy }}
+          >
+            <Moon className="w-4 h-4 text-sky-500" />
+          </motion.span>
+        )}
+      </AnimatePresence>
+    </motion.button>
   );
 }
-

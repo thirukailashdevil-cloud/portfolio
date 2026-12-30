@@ -2,6 +2,9 @@ import type { Metadata } from "next";
 import { Inter, JetBrains_Mono } from "next/font/google";
 import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
+import { MotionProvider } from "@/components/motion/MotionProvider";
+import { getSiteSettings } from "@/lib/db/queries";
+import { getSiteUrl } from "@/lib/env";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -15,15 +18,34 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  title: "R.N. Thirukailash – Developer Portfolio | Discipline Beyond Code",
-  description: "Official developer portfolio of R.N. Thirukailash — Full-Stack Developer, BCA Student, 1st Dan Black Belt in Shorin-Ryu Karate. Based in Chennai, India.",
-  keywords: ["R.N. Thirukailash", "Thirukailash", "Full-Stack Developer", "Next.js", "React", "TypeScript", "Chennai", "BCA", "Karate Black Belt"],
-  authors: [{ name: "R.N. Thirukailash" }],
-  icons: {
-    icon: "/favicon.ico",
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const seo = await getSiteSettings("seo");
+  const baseUrl = getSiteUrl();
+
+  const title =
+    seo?.meta_title || "R.N. Thirukailash – Developer Portfolio | Discipline Beyond Code";
+  const description =
+    seo?.meta_description ||
+    "Official developer portfolio of R.N. Thirukailash — Full-Stack Developer, BCA Student, 1st Dan Black Belt in Shorin-Ryu Karate. Based in Chennai, India.";
+  const keywords =
+    typeof seo?.keywords === "string"
+      ? seo.keywords.split(",").map((k: string) => k.trim()).filter(Boolean)
+      : ["R.N. Thirukailash", "Full-Stack Developer", "Next.js", "React", "TypeScript"];
+
+  return {
+    metadataBase: new URL(baseUrl),
+    title,
+    description,
+    keywords,
+    authors: [{ name: "R.N. Thirukailash" }],
+    openGraph: {
+      title,
+      description,
+      type: "website",
+      url: baseUrl,
+    },
+  };
+}
 
 export default function RootLayout({
   children,
@@ -32,17 +54,18 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" suppressHydrationWarning>
-      <body className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased min-h-screen bg-background text-foreground transition-colors duration-300`}>
+      <body
+        className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased min-h-screen bg-background text-foreground transition-colors duration-300`}
+      >
         <ThemeProvider
           attribute="class"
           defaultTheme="dark"
           enableSystem
           disableTransitionOnChange
         >
-          {children}
+          <MotionProvider>{children}</MotionProvider>
         </ThemeProvider>
       </body>
     </html>
   );
 }
-

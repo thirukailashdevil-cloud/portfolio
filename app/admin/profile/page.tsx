@@ -1,9 +1,31 @@
 import React from "react";
-import { getProfile } from "@/lib/db/queries";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import { getAdminProfile } from "@/lib/db/admin-queries";
 import { ProfileEditor } from "@/components/admin/ProfileEditor";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+import type { Profile } from "@/lib/db/types";
+
+export const dynamic = "force-dynamic";
+
+const EMPTY_PROFILE: Profile = {
+  id: "",
+  full_name: "",
+  title: "",
+  bio: "",
+  short_intro: "",
+  location: "",
+  email: "",
+  brand_statement: "Discipline Beyond Code",
+  avatar_url: null,
+  hero_badge: "Available for Opportunities",
+  availability_status: "available",
+  created_at: "",
+  updated_at: "",
+};
 
 export default async function AdminProfilePage() {
-  const profile = await getProfile();
+  const { supabase } = await requireAdminOrRedirect();
+  const profileRes = await getAdminProfile(supabase);
 
   return (
     <div className="space-y-6">
@@ -16,8 +38,14 @@ export default async function AdminProfilePage() {
         </p>
       </div>
 
-      <ProfileEditor initialProfile={profile} />
+      {profileRes.status === "error" ? (
+        <AdminErrorState
+          title="Unable to load profile"
+          message={profileRes.error || "Database query failed."}
+        />
+      ) : (
+        <ProfileEditor initialProfile={profileRes.data || EMPTY_PROFILE} />
+      )}
     </div>
   );
 }
-

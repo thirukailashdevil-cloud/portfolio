@@ -4,46 +4,48 @@ import React, { useState } from "react";
 import Image from "next/image";
 import { Profile } from "@/lib/db/types";
 import { updateProfileAction } from "@/lib/actions/profile";
-import { uploadAssetAction } from "@/lib/actions/storage";
-import {
-  Save,
-  Upload,
-  User,
-  ShieldCheck,
-  CheckCircle2,
-  AlertCircle,
-  Loader2,
-  Camera,
-} from "lucide-react";
+import { uploadFileWithProgress } from "@/lib/storage/upload";
+import { AnimatedFeedback, UploadProgressBar } from "./AdminFeedback";
+import { Save, Loader2, Camera } from "lucide-react";
 
 export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
   const [profile, setProfile] = useState<Profile>(initialProfile);
   const [loading, setLoading] = useState(false);
-  const [uploading, setUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   async function handleAvatarUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
+    e.target.value = "";
     if (!file) return;
 
-    setUploading(true);
     setFeedback(null);
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("folder", "avatars");
+    setUploadProgress(0);
 
     try {
-      const res = await uploadAssetAction(formData);
-      if (res.success && res.url) {
-        setProfile((prev) => ({ ...prev, avatar_url: res.url }));
-        setFeedback({ type: "success", text: "Avatar uploaded. Click Save Changes to apply." });
+      const res = await uploadFileWithProgress({
+        file,
+        bucket: "portfolio-public",
+        folder: "avatars",
+        onProgress: setUploadProgress,
+      });
+
+      if (res.success && res.data.publicUrl) {
+        setProfile((prev) => ({ ...prev, avatar_url: res.data.publicUrl }));
+        setFeedback({
+          type: "success",
+          text: "Photograph uploaded to Supabase Storage. Click Save Profile Changes to apply.",
+        });
       } else {
-        setFeedback({ type: "error", text: res.error || "Failed to upload avatar." });
+        setFeedback({
+          type: "error",
+          text: res.success ? "Failed to resolve public URL." : res.error,
+        });
       }
     } catch {
-      setFeedback({ type: "error", text: "Error uploading avatar." });
+      setFeedback({ type: "error", text: "Unexpected error uploading photograph." });
     } finally {
-      setUploading(false);
+      setTimeout(() => setUploadProgress(null), 500);
     }
   }
 
@@ -55,12 +57,16 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
     try {
       const res = await updateProfileAction(profile);
       if (res.success) {
-        setFeedback({ type: "success", text: "Profile updated successfully! Live website refreshed." });
+        if (res.data) setProfile(res.data);
+        setFeedback({
+          type: "success",
+          text: "Profile updated in Supabase and public pages refreshed.",
+        });
       } else {
         setFeedback({ type: "error", text: res.error || "Failed to update profile." });
       }
     } catch {
-      setFeedback({ type: "error", text: "An error occurred while saving." });
+      setFeedback({ type: "error", text: "An error occurred while saving profile." });
     } finally {
       setLoading(false);
     }
@@ -68,18 +74,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
 
   return (
     <form onSubmit={handleSave} className="space-y-8 max-w-4xl">
-      {feedback && (
-        <div
-          className={`p-4 rounded-xl text-xs flex items-center gap-2.5 ${
-            feedback.type === "success"
-              ? "bg-emerald-500/10 border border-emerald-500/30 text-emerald-400"
-              : "bg-rose-500/10 border border-rose-500/30 text-rose-400"
-          }`}
-        >
-          {feedback.type === "success" ? <CheckCircle2 className="w-4 h-4" /> : <AlertCircle className="w-4 h-4" />}
-          <span>{feedback.text}</span>
-        </div>
-      )}
+      <AnimatedFeedback feedback={feedback} onDismiss={() => setFeedback(null)} />
 
       {/* Avatar & Monogram Section */}
       <div className="p-6 rounded-2xl border border-border bg-card/60 backdrop-blur-md flex flex-col sm:flex-row items-center gap-6">
@@ -87,9 +82,10 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
           {profile.avatar_url ? (
             <Image
               src={profile.avatar_url}
-              alt={profile.full_name}
+              alt={profile.full_name || "Profile"}
               fill
               className="object-cover"
+              sizes="112px"
             />
           ) : (
             <div className="text-center font-mono font-black text-2xl tracking-tighter">
@@ -99,24 +95,35 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
           )}
         </div>
 
-        <div className="space-y-2 text-center sm:text-left">
+        <div className="space-y-2.5 text-center sm:text-left flex-1 w-full">
           <h3 className="font-bold text-sm text-foreground">Profile Photograph</h3>
           <p className="text-xs text-muted max-w-md">
-            Upload an authentic developer portrait or headshot to replace the default initials monogram.
+            Upload a JPEG, PNG, or WebP portrait (max 10 MB) via signed direct upload to replace the monogram placeholder.
           </p>
 
-          <div className="pt-2">
+          <UploadProgressBar progress={uploadProgress} label="Uploading portrait..." />
+
+          <div className="pt-1 flex flex-wrap items-center justify-center sm:justify-start gap-2">
             <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border bg-card hover:bg-muted-background text-xs font-semibold text-foreground cursor-pointer transition-colors">
               <Camera className="w-4 h-4 text-primary" />
-              <span>{uploading ? "Uploading..." : "Upload New Photo"}</span>
+              <span>{uploadProgress !== null ? "Uploading..." : "Upload New Photo"}</span>
               <input
                 type="file"
-                accept="image/*"
+                accept="image/jpeg,image/png,image/webp"
                 onChange={handleAvatarUpload}
-                disabled={uploading}
+                disabled={uploadProgress !== null}
                 className="hidden"
               />
             </label>
+            {profile.avatar_url && (
+              <button
+                type="button"
+                onClick={() => setProfile((prev) => ({ ...prev, avatar_url: null }))}
+                className="px-3 py-2 rounded-xl border border-border text-xs text-muted hover:text-rose-500 transition-colors"
+              >
+                Remove Photo
+              </button>
+            )}
           </div>
         </div>
       </div>
@@ -135,6 +142,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
               value={profile.full_name}
               onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
               required
+              maxLength={120}
               className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
             />
           </div>
@@ -195,6 +203,24 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
               className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
             />
           </div>
+
+          <div className="space-y-2">
+            <label className="text-xs font-semibold text-foreground">Availability Status</label>
+            <select
+              value={profile.availability_status}
+              onChange={(e) =>
+                setProfile({
+                  ...profile,
+                  availability_status: e.target.value as Profile["availability_status"],
+                })
+              }
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+            >
+              <option value="available">Available</option>
+              <option value="open">Open to Discussions</option>
+              <option value="busy">Currently Busy</option>
+            </select>
+          </div>
         </div>
 
         <div className="space-y-2">
@@ -233,4 +259,3 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
     </form>
   );
 }
-

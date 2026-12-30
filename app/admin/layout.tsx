@@ -1,5 +1,6 @@
 import React from "react";
 import { AdminLayoutClient } from "@/components/admin/AdminLayoutClient";
+import { isSupabaseConfigured } from "@/lib/env";
 
 export const metadata = {
   title: "Admin CMS – Thirukailash Portfolio",
@@ -9,11 +10,16 @@ export const metadata = {
   },
 };
 
+export const dynamic = "force-dynamic";
+
 export default function AdminRootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  return <AdminLayoutClient>{children}</AdminLayoutClient>;
+  return (
+    <AdminLayoutClient supabaseConfigured={isSupabaseConfigured()}>
+      {children}
+    </AdminLayoutClient>
+  );
 }
-

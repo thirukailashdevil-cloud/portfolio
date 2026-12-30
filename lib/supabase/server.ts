@@ -1,21 +1,25 @@
 import { createServerClient, type CookieOptions } from "@supabase/ssr";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
+import {
+  isSupabaseConfigured,
+  requireSupabaseConfig,
+  isSecureRequest,
+} from "@/lib/env";
 
-export function isSupabaseConfigured(): boolean {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return false;
-  if (url.includes("placeholder") || key.includes("placeholder")) return false;
-  return true;
-}
+export { isSupabaseConfigured };
 
 export async function createClient() {
+  const { url, publishableKey } = requireSupabaseConfig();
   const cookieStore = await cookies();
+  let headerList: Headers | undefined;
+  try {
+    headerList = await headers();
+  } catch {
+    headerList = undefined;
+  }
+  const secure = isSecureRequest(headerList);
 
-  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || "https://placeholder.supabase.co";
-  const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY || "placeholder-key";
-
-  return createServerClient(supabaseUrl, supabaseAnonKey, {
+  return createServerClient(url, publishableKey, {
     cookies: {
       getAll() {
         return cookieStore.getAll();
@@ -25,18 +29,16 @@ export async function createClient() {
           cookiesToSet.forEach(({ name, value, options }) => {
             cookieStore.set(name, value, {
               ...options,
-              httpOnly: true,
-              secure: process.env.NODE_ENV === "production",
-              sameSite: "lax",
-              path: "/",
+              secure: options?.secure ?? secure,
+              sameSite: options?.sameSite ?? "lax",
+              path: options?.path ?? "/",
             });
           });
         } catch {
-          // The `setAll` method was called from a Server Component.
-          // This can be ignored when middleware refreshes sessions.
+          // Called from a Server Component where cookie mutation is disallowed;
+          // proxy.ts refreshes sessions on incoming requests.
         }
       },
     },
   });
 }
-

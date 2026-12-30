@@ -1,9 +1,14 @@
 import React from "react";
-import { getEducation } from "@/lib/db/queries";
+import { requireAdminOrRedirect } from "@/lib/supabase/admin";
+import { getAdminEducation } from "@/lib/db/admin-queries";
 import { EducationManager } from "@/components/admin/EducationManager";
+import { AdminErrorState } from "@/components/admin/AdminFeedback";
+
+export const dynamic = "force-dynamic";
 
 export default async function AdminEducationPage() {
-  const educationList = await getEducation();
+  const { supabase } = await requireAdminOrRedirect();
+  const res = await getAdminEducation(supabase);
 
   return (
     <div className="space-y-6">
@@ -16,8 +21,14 @@ export default async function AdminEducationPage() {
         </p>
       </div>
 
-      <EducationManager initialEducation={educationList} />
+      {res.status === "error" ? (
+        <AdminErrorState
+          title="Unable to load education records"
+          message={res.error || "Database query failed."}
+        />
+      ) : (
+        <EducationManager initialEducation={res.data} />
+      )}
     </div>
   );
 }
-
