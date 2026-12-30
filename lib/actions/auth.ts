@@ -6,27 +6,38 @@ import { getSiteUrl } from "@/lib/env";
 import { headers } from "next/headers";
 
 function getSafeOriginFromHeaders(headerList: Headers): string {
+  const siteUrl = getSiteUrl();
+  const allowedHosts = new Set<string>();
+  try {
+    allowedHosts.add(new URL(siteUrl).host.toLowerCase());
+  } catch {
+    // Ignore invalid siteUrl
+  }
+  const forwardedHost = headerList.get("x-forwarded-host")?.split(",")[0].trim().toLowerCase();
+  const host = headerList.get("host")?.split(",")[0].trim().toLowerCase();
+  if (forwardedHost && /^[a-z0-9.-]+(:\d+)?$/.test(forwardedHost)) allowedHosts.add(forwardedHost);
+  if (host && /^[a-z0-9.-]+(:\d+)?$/.test(host)) allowedHosts.add(host);
+
   const origin = headerList.get("origin");
   if (origin) {
     try {
       const parsed = new URL(origin);
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      if (
+        (parsed.protocol === "https:" || parsed.protocol === "http:") &&
+        allowedHosts.has(parsed.host.toLowerCase())
+      ) {
         return parsed.origin;
       }
     } catch {
       // Fall through
     }
   }
-  const forwardedHost = headerList.get("x-forwarded-host");
-  const forwardedProto = headerList.get("x-forwarded-proto") || "https";
-  if (forwardedHost) {
-    const cleanHost = forwardedHost.split(",")[0].trim();
-    const cleanProto = forwardedProto.split(",")[0].trim();
-    if (/^[a-zA-Z0-9.-]+(:\d+)?$/.test(cleanHost) && (cleanProto === "http" || cleanProto === "https")) {
-      return `${cleanProto}://${cleanHost}`;
-    }
+
+  const forwardedProto = headerList.get("x-forwarded-proto")?.split(",")[0].trim();
+  if (forwardedHost && /^[a-z0-9.-]+(:\d+)?$/.test(forwardedHost) && (forwardedProto === "http" || forwardedProto === "https")) {
+    return `${forwardedProto}://${forwardedHost}`;
   }
-  return getSiteUrl();
+  return siteUrl;
 }
 
 export async function loginAdminAction(formData: FormData) {

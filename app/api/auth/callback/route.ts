@@ -18,11 +18,15 @@ export async function GET(request: NextRequest) {
   const defaultNext = type === "recovery" ? "/admin/reset-password" : "/admin/dashboard";
   const safeNext = sanitizeRedirectPath(rawNext, defaultNext);
 
+  const noStoreRedirect = (pathWithQuery: string) => {
+    const res = NextResponse.redirect(new URL(pathWithQuery, origin));
+    res.headers.set("Cache-Control", "private, no-store, max-age=0");
+    return res;
+  };
+
   const config = getSupabaseConfig();
   if (!config.isConfigured) {
-    return NextResponse.redirect(
-      new URL("/admin/login?error=supabase_unconfigured", origin)
-    );
+    return noStoreRedirect("/admin/login?error=supabase_unconfigured");
   }
 
   const secure =
@@ -30,7 +34,7 @@ export async function GET(request: NextRequest) {
     request.headers.get("x-forwarded-proto")?.split(",")[0].trim() === "https" ||
     process.env.VERCEL === "1";
 
-  let redirectResponse = NextResponse.redirect(new URL(safeNext, origin));
+  let redirectResponse = noStoreRedirect(safeNext);
   const pendingCookies: Array<{ name: string; value: string; options?: CookieOptions }> = [];
 
   const supabase = createServerClient(config.url, config.publishableKey, {
@@ -73,16 +77,12 @@ export async function GET(request: NextRequest) {
       authError = error.message;
     }
   } else {
-    return NextResponse.redirect(
-      new URL("/admin/login?error=missing_auth_code", origin)
-    );
+    return noStoreRedirect("/admin/login?error=missing_auth_code");
   }
 
   if (authError) {
     console.error("[auth/callback] Auth exchange failed:", authError);
-    return NextResponse.redirect(
-      new URL("/admin/login?error=auth_callback_failed", origin)
-    );
+    return noStoreRedirect("/admin/login?error=auth_callback_failed");
   }
 
   // Verify the authenticated user is an authorized administrator before entering CMS
@@ -91,9 +91,7 @@ export async function GET(request: NextRequest) {
   } = await supabase.auth.getUser();
 
   if (!user) {
-    return NextResponse.redirect(
-      new URL("/admin/login?error=auth_callback_failed", origin)
-    );
+    return noStoreRedirect("/admin/login?error=auth_callback_failed");
   }
 
   const { data: adminRecord, error: adminCheckError } = await supabase
@@ -104,14 +102,12 @@ export async function GET(request: NextRequest) {
 
   if (adminCheckError || !adminRecord) {
     await supabase.auth.signOut();
-    const denied = NextResponse.redirect(
-      new URL("/admin/login?error=unauthorized", origin)
-    );
+    const denied = noStoreRedirect("/admin/login?error=unauthorized");
     return applyPendingCookies(denied);
   }
 
   // Ensure recovery links always land on reset-password when requested
   const destination = type === "recovery" ? "/admin/reset-password" : safeNext;
-  redirectResponse = NextResponse.redirect(new URL(destination, origin));
+  redirectResponse = noStoreRedirect(destination);
   return applyPendingCookies(redirectResponse);
 }

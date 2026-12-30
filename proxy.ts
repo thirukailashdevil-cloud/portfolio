@@ -17,6 +17,13 @@ function applySecurityHeaders(response: NextResponse, isAdminPath: boolean) {
   return response;
 }
 
+function copyCookies(source: NextResponse, target: NextResponse) {
+  source.cookies.getAll().forEach((cookie) => {
+    target.cookies.set(cookie);
+  });
+  return target;
+}
+
 export async function proxy(request: NextRequest) {
   const { pathname, search } = request.nextUrl;
 
@@ -43,7 +50,7 @@ export async function proxy(request: NextRequest) {
     const redirectUrl = request.nextUrl.clone();
     redirectUrl.pathname = target;
     redirectUrl.search = "";
-    const redirectResponse = NextResponse.redirect(redirectUrl);
+    const redirectResponse = copyCookies(response, NextResponse.redirect(redirectUrl));
     return applySecurityHeaders(redirectResponse, true);
   }
 
@@ -59,7 +66,7 @@ export async function proxy(request: NextRequest) {
       const loginUrl = request.nextUrl.clone();
       loginUrl.pathname = "/admin/login";
       loginUrl.search = "?error=supabase_unconfigured";
-      return applySecurityHeaders(NextResponse.redirect(loginUrl), true);
+      return applySecurityHeaders(copyCookies(response, NextResponse.redirect(loginUrl)), true);
     }
 
     if (!user) {
@@ -67,7 +74,7 @@ export async function proxy(request: NextRequest) {
       loginUrl.pathname = "/admin/login";
       const safeNext = sanitizeRedirectPath(`${pathname}${search}`, "/admin/dashboard");
       loginUrl.search = `?next=${encodeURIComponent(safeNext)}`;
-      return applySecurityHeaders(NextResponse.redirect(loginUrl), true);
+      return applySecurityHeaders(copyCookies(response, NextResponse.redirect(loginUrl)), true);
     }
   }
 
