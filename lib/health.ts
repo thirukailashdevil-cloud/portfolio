@@ -38,9 +38,12 @@ export async function checkReadiness(): Promise<{
     const timeout = setTimeout(() => controller.abort(), 5000);
 
     try {
+      // Use a minimal GET (limit 1, id only) rather than HEAD because PostgREST
+      // can return 204/null without PGRST205 on HEAD when a table does not exist.
       const { error } = await supabase
         .from("site_settings")
-        .select("id", { head: true, count: "exact" })
+        .select("id")
+        .limit(1)
         .abortSignal(controller.signal);
 
       if (error) {

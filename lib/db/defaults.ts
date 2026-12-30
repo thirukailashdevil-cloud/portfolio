@@ -35,7 +35,7 @@ export const PREVIEW_PROFILE: Profile = {
 
 export const PREVIEW_PROJECTS: Project[] = [
   {
-    id: "p0000000-0000-0000-0000-000000000001",
+    id: "b0000000-0000-0000-0000-000000000001",
     title: "KOMS – Karate Organization Management System",
     slug: "koms-karate-organization-management-system",
     category: "Professional",
@@ -69,7 +69,7 @@ export const PREVIEW_PROJECTS: Project[] = [
     updated_at: "",
   },
   {
-    id: "p0000000-0000-0000-0000-000000000002",
+    id: "b0000000-0000-0000-0000-000000000002",
     title: "Route NH",
     slug: "route-nh",
     category: "Professional",
@@ -101,7 +101,7 @@ export const PREVIEW_PROJECTS: Project[] = [
     updated_at: "",
   },
   {
-    id: "p0000000-0000-0000-0000-000000000003",
+    id: "b0000000-0000-0000-0000-000000000003",
     title: "Zoloverse",
     slug: "zoloverse",
     category: "Professional",
@@ -133,7 +133,7 @@ export const PREVIEW_PROJECTS: Project[] = [
     updated_at: "",
   },
   {
-    id: "p0000000-0000-0000-0000-000000000004",
+    id: "b0000000-0000-0000-0000-000000000004",
     title: "Lumina Soaps – E-Commerce Platform",
     slug: "lumina-soaps-ecommerce",
     category: "Professional",
@@ -165,7 +165,7 @@ export const PREVIEW_PROJECTS: Project[] = [
     updated_at: "",
   },
   {
-    id: "p0000000-0000-0000-0000-000000000005",
+    id: "b0000000-0000-0000-0000-000000000005",
     title: "Personal Expense Tracker",
     slug: "personal-expense-tracker",
     category: "Personal",

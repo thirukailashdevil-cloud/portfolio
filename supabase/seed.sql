@@ -3,13 +3,12 @@
 -- seed.sql
 --
 -- VERIFICATION CHECKLIST (Review & update via Admin CMS before publishing):
---   1. social_links: GitHub URL currently uses github.com/thirukailash — verify
---      whether it should be https://github.com/thirukailashdevil-cloud
+--   1. social_links: GitHub URL is set to https://github.com/thirukailashdevil-cloud — confirm
 --   2. social_links: LinkedIn, Instagram, Facebook URLs use placeholder handles
 --   3. experiences: Zovial Imperium internship dates (July 2026 - August 2026)
 --      and Coding Club leadership details — confirm exact dates & role metrics
 --   4. achievements: Confirm certificate files are uploaded via Admin CMS
---   5. resumes: Default /resume/thirukailash-resume.pdf is a minimal stub PDF;
+--   5. resumes: Default /resume/thirukailash-resume.pdf is a 799-byte minimal stub PDF;
 --      upload your complete production resume PDF via /admin/resume
 --   6. projects: Add real GitHub repository URLs and live demo URLs as available
 -- ==============================================================================
@@ -114,7 +113,7 @@ INSERT INTO public.projects (
   display_order
 ) VALUES
 (
-  'p0000000-0000-0000-0000-000000000001',
+  'b0000000-0000-0000-0000-000000000001',
   'KOMS – Karate Organization Management System',
   'koms-karate-organization-management-system',
   'Professional',
@@ -142,7 +141,7 @@ INSERT INTO public.projects (
   1
 ),
 (
-  'p0000000-0000-0000-0000-000000000002',
+  'b0000000-0000-0000-0000-000000000002',
   'Route NH',
   'route-nh',
   'Professional',
@@ -168,7 +167,7 @@ INSERT INTO public.projects (
   2
 ),
 (
-  'p0000000-0000-0000-0000-000000000003',
+  'b0000000-0000-0000-0000-000000000003',
   'Zoloverse',
   'zoloverse',
   'Professional',
@@ -194,7 +193,7 @@ INSERT INTO public.projects (
   3
 ),
 (
-  'p0000000-0000-0000-0000-000000000004',
+  'b0000000-0000-0000-0000-000000000004',
   'Lumina Soaps – E-Commerce Platform',
   'lumina-soaps-ecommerce',
   'Professional',
@@ -220,7 +219,7 @@ INSERT INTO public.projects (
   4
 ),
 (
-  'p0000000-0000-0000-0000-000000000005',
+  'b0000000-0000-0000-0000-000000000005',
   'Personal Expense Tracker',
   'personal-expense-tracker',
   'Personal',
@@ -392,10 +391,10 @@ INSERT INTO public.resumes (
   is_active,
   is_visible
 ) VALUES (
-  'r0000000-0000-0000-0000-000000000001',
+  'f0000000-0000-0000-0000-000000000001',
   'R.N. Thirukailash – Professional Resume',
   '/resume/thirukailash-resume.pdf',
-  '145 KB',
+  '1 KB (Placeholder)',
   '2026.1',
   true,
   true
