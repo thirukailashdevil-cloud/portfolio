@@ -1,11 +1,17 @@
 import { MetadataRoute } from "next";
+import { headers } from "next/headers";
 import { getProjects } from "@/lib/db/queries";
-import { getSiteUrl } from "@/lib/env";
+import { getPublicSiteUrl, getRequestHost, isAdminHostname } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = getSiteUrl();
+  const headerList = await headers();
+  if (isAdminHostname(getRequestHost(headerList))) {
+    return [];
+  }
+
+  const baseUrl = getPublicSiteUrl();
 
   const staticRoutes = [
     "",

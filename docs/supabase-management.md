@@ -3,6 +3,8 @@
 - **Project ID**: `taewuircpccmavqlfkue`
 - **Required app env vars** (stored in `.env.local` locally and Vercel Environment Variables remotely):
   - `NEXT_PUBLIC_SITE_URL`
+  - `PUBLIC_SITE_URL`
+  - `ADMIN_SITE_URL`
   - `NEXT_PUBLIC_SUPABASE_URL`
   - `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
 

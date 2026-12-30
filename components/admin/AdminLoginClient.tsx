@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { RTLogo } from "@/components/ui/RTLogo";
@@ -34,11 +33,13 @@ export function AdminLoginClient({
   initialError,
   resetSuccess,
   supabaseConfigured,
+  publicSiteUrl = "/",
 }: {
   nextPath?: string;
   initialError?: string;
   resetSuccess?: boolean;
   supabaseConfigured: boolean;
+  publicSiteUrl?: string;
 }) {
   const router = useRouter();
   const [showPassword, setShowPassword] = useState(false);
@@ -311,9 +312,9 @@ export function AdminLoginClient({
 
         <div className="pt-4 border-t border-border flex items-center justify-between text-[11px] text-muted">
           <span>Supabase Auth &amp; RLS</span>
-          <Link href="/" className="text-primary hover:underline">
+          <a href={publicSiteUrl} className="text-primary hover:underline">
             Back to Portfolio
-          </Link>
+          </a>
         </div>
       </motion.div>
     </div>

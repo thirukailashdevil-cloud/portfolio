@@ -2,7 +2,6 @@
 
 import React, { useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { Project } from "@/lib/db/types";
 import {
   upsertProjectAction,
@@ -34,7 +33,13 @@ import {
   X,
 } from "lucide-react";
 
-export function ProjectsManager({ initialProjects }: { initialProjects: Project[] }) {
+export function ProjectsManager({
+  initialProjects,
+  publicSiteUrl = "",
+}: {
+  initialProjects: Project[];
+  publicSiteUrl?: string;
+}) {
   const [projects, setProjects] = useState<Project[]>(initialProjects);
   const [search, setSearch] = useState("");
   const [filterCategory, setFilterCategory] = useState("All");
@@ -299,15 +304,15 @@ export function ProjectsManager({ initialProjects }: { initialProjects: Project[
                     <td className="px-4 py-3 text-right">
                       <div className="flex items-center justify-end gap-1.5">
                         {project.status === "published" && (
-                          <Link
-                            href={`/projects/${project.slug}`}
+                          <a
+                            href={`${publicSiteUrl}/projects/${project.slug}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             className="p-1.5 rounded-lg border border-border text-muted hover:text-primary"
                             title="Preview Public Page"
                           >
                             <Eye className="w-3.5 h-3.5" />
-                          </Link>
+                          </a>
                         )}
                         <button
                           type="button"

@@ -4,7 +4,7 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { getSiteSettings } from "@/lib/db/queries";
-import { getSiteUrl } from "@/lib/env";
+import { getPublicSiteUrl } from "@/lib/env";
 
 const inter = Inter({
   subsets: ["latin"],
@@ -20,7 +20,7 @@ const jetbrainsMono = JetBrains_Mono({
 
 export async function generateMetadata(): Promise<Metadata> {
   const seo = await getSiteSettings("seo");
-  const baseUrl = getSiteUrl();
+  const baseUrl = getPublicSiteUrl();
 
   const title =
     seo?.meta_title || "R.N. Thirukailash – Developer Portfolio | Discipline Beyond Code";

@@ -3,6 +3,7 @@ import { requireAdminOrRedirect } from "@/lib/supabase/admin";
 import { getAdminProjects } from "@/lib/db/admin-queries";
 import { ProjectsManager } from "@/components/admin/ProjectsManager";
 import { AdminErrorState } from "@/components/admin/AdminFeedback";
+import { getPublicSiteUrl } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -27,7 +28,10 @@ export default async function AdminProjectsPage() {
           message={projectsRes.error || "Database query failed."}
         />
       ) : (
-        <ProjectsManager initialProjects={projectsRes.data} />
+        <ProjectsManager
+          initialProjects={projectsRes.data}
+          publicSiteUrl={getPublicSiteUrl()}
+        />
       )}
     </div>
   );

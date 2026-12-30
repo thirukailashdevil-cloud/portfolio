@@ -1,6 +1,6 @@
 import React from "react";
 import { AdminLayoutClient } from "@/components/admin/AdminLayoutClient";
-import { isSupabaseConfigured } from "@/lib/env";
+import { getPublicSiteUrl, isSupabaseConfigured } from "@/lib/env";
 
 export const metadata = {
   title: "Admin CMS – Thirukailash Portfolio",
@@ -18,7 +18,10 @@ export default function AdminRootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <AdminLayoutClient supabaseConfigured={isSupabaseConfigured()}>
+    <AdminLayoutClient
+      supabaseConfigured={isSupabaseConfigured()}
+      publicSiteUrl={getPublicSiteUrl()}
+    >
       {children}
     </AdminLayoutClient>
   );

@@ -8,6 +8,7 @@ import {
 } from "@/lib/db/admin-queries";
 import { AdminErrorState } from "@/components/admin/AdminFeedback";
 import { CountUpStat } from "@/components/motion/CountUpStat";
+import { getPublicSiteUrl } from "@/lib/env";
 import {
   FolderGit2,
   Code2,
@@ -27,6 +28,7 @@ export const dynamic = "force-dynamic";
 
 export default async function AdminDashboardPage() {
   const { supabase, admin } = await requireAdminOrRedirect();
+  const publicSiteUrl = getPublicSiteUrl();
 
   const [statsRes, projectsRes, messagesRes] = await Promise.all([
     getAdminDashboardStats(supabase),
@@ -216,15 +218,15 @@ export default async function AdminDashboardPage() {
                       Manage
                     </Link>
                     {project.status === "published" && (
-                      <Link
-                        href={`/projects/${project.slug}`}
+                      <a
+                        href={`${publicSiteUrl}/projects/${project.slug}`}
                         target="_blank"
                         rel="noopener noreferrer"
                         className="p-1.5 rounded-lg border border-border text-muted hover:text-primary"
                         title="Preview Public Page"
                       >
                         <Eye className="w-4 h-4" />
-                      </Link>
+                      </a>
                     )}
                   </div>
                 </div>

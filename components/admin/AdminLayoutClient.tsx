@@ -10,16 +10,21 @@ import { AlertTriangle } from "lucide-react";
 export function AdminLayoutClient({
   children,
   supabaseConfigured = true,
+  publicSiteUrl = "/",
 }: {
   children: React.ReactNode;
   supabaseConfigured?: boolean;
+  publicSiteUrl?: string;
 }) {
   const pathname = usePathname();
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
 
-  // Auth views render cleanly without CMS chrome
+  // Auth views render cleanly without CMS chrome (including rewritten clean paths on admin host)
   if (
+    pathname === "/" ||
+    pathname === "/login" ||
+    pathname === "/reset-password" ||
     pathname === "/admin/login" ||
     pathname === "/admin/reset-password"
   ) {
@@ -77,6 +82,7 @@ export function AdminLayoutClient({
         <AdminHeader
           title={title}
           subtitle={subtitle}
+          publicSiteUrl={publicSiteUrl}
           onMobileMenuToggle={() => setMobileOpen((v) => !v)}
         />
         <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto space-y-6">

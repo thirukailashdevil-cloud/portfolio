@@ -2,16 +2,28 @@
 
 import { createClient, isSupabaseConfigured } from "@/lib/supabase/server";
 import { requireAdmin, logAdminActivity } from "@/lib/supabase/admin";
-import { getSiteUrl } from "@/lib/env";
+import {
+  getAdminSiteUrl,
+  getPublicSiteUrl,
+  isSeparateAdminHostConfigured,
+} from "@/lib/env";
 import { headers } from "next/headers";
 
 function getSafeOriginFromHeaders(headerList: Headers): string {
-  const siteUrl = getSiteUrl();
+  // Always dispatch recovery links to the dedicated admin hostname when configured
+  if (isSeparateAdminHostConfigured()) {
+    return getAdminSiteUrl();
+  }
+
+  const publicSiteUrl = getPublicSiteUrl();
+  const adminSiteUrl = getAdminSiteUrl();
   const allowedHosts = new Set<string>();
-  try {
-    allowedHosts.add(new URL(siteUrl).host.toLowerCase());
-  } catch {
-    // Ignore invalid siteUrl
+  for (const candidate of [publicSiteUrl, adminSiteUrl]) {
+    try {
+      allowedHosts.add(new URL(candidate).host.toLowerCase());
+    } catch {
+      // Ignore invalid URL
+    }
   }
   const forwardedHost = headerList.get("x-forwarded-host")?.split(",")[0].trim().toLowerCase();
   const host = headerList.get("host")?.split(",")[0].trim().toLowerCase();
@@ -37,7 +49,7 @@ function getSafeOriginFromHeaders(headerList: Headers): string {
   if (forwardedHost && /^[a-z0-9.-]+(:\d+)?$/.test(forwardedHost) && (forwardedProto === "http" || forwardedProto === "https")) {
     return `${forwardedProto}://${forwardedHost}`;
   }
-  return siteUrl;
+  return adminSiteUrl;
 }
 
 export async function loginAdminAction(formData: FormData) {

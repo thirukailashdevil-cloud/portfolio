@@ -1,19 +1,20 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { ExternalLink, Shield, Menu } from "lucide-react";
 
 interface AdminHeaderProps {
   title: string;
   subtitle?: string;
+  publicSiteUrl?: string;
   onMobileMenuToggle?: () => void;
 }
 
 export function AdminHeader({
   title,
   subtitle,
+  publicSiteUrl = "/",
   onMobileMenuToggle,
 }: AdminHeaderProps) {
   return (
@@ -42,8 +43,8 @@ export function AdminHeader({
       </div>
 
       <div className="flex items-center gap-3 shrink-0">
-        <Link
-          href="/"
+        <a
+          href={publicSiteUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl border border-border bg-card hover:bg-muted-background text-xs font-semibold text-foreground transition-colors"
@@ -51,7 +52,7 @@ export function AdminHeader({
         >
           <span className="hidden md:inline">View Public Site</span>
           <ExternalLink className="w-3.5 h-3.5 text-primary" />
-        </Link>
+        </a>
 
         <ThemeToggle />
 

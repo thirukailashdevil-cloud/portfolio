@@ -10,17 +10,22 @@
 - **UI**: React 19, TypeScript (strict), Tailwind CSS, Lucide React
 - **Motion**: Framer Motion 12 (unified motion tokens in `lib/motion.ts`, `prefers-reduced-motion` aware)
 - **Backend**: Supabase PostgreSQL (RLS), Supabase Auth (`@supabase/ssr`), Supabase Storage (direct signed uploads)
-- **Hosting**: Vercel (single domain with path-based `/admin/*` routing)
+- **Hosting**: Vercel (`thiru-portfolio` single project with hostname-based isolation: `thirukailash.vercel.app` for public portfolio, `thiru-admin.vercel.app` for admin CMS)
 
 ---
 
-## 2. Single-Domain Route Structure
+## 2. Route Structure & Hostname Isolation
 
-| Area | Routes |
-| :--- | :--- |
-| **Public Portfolio** | `/`, `/about`, `/projects`, `/projects/[slug]`, `/skills`, `/experience`, `/achievements`, `/resume`, `/contact` |
-| **Admin CMS** | `/admin/login`, `/admin/reset-password`, `/admin/dashboard`, `/admin/profile`, `/admin/projects`, `/admin/skills`, `/admin/experience`, `/admin/education`, `/admin/achievements`, `/admin/resume`, `/admin/messages`, `/admin/social-links`, `/admin/website-settings`, `/admin/activity-logs` |
-| **API / Health** | `/api/health` (liveness), `/api/health/ready` (env + Supabase readiness), `/api/auth/callback`, `/api/storage/signed-upload`, `/api/storage/signed-url`, `/api/storage/object` |
+In production, a single Next.js application serves two independent Vercel domains via `proxy.ts`:
+
+| Portal | Production Domain | Routes |
+| :--- | :--- | :--- |
+| **Public Portfolio** | `https://thirukailash.vercel.app` | `/`, `/about`, `/projects`, `/projects/[slug]`, `/skills`, `/experience`, `/achievements`, `/resume`, `/contact` (`/admin/*`, `/api/auth/*`, and `/api/storage/*` return `404`) |
+| **Admin CMS** | `https://thiru-admin.vercel.app` | `/` (login or dashboard), `/login`, `/reset-password`, `/dashboard`, `/profile`, `/projects`, `/skills`, `/experience`, `/education`, `/achievements`, `/resume`, `/messages`, `/social-links`, `/website-settings`, `/activity-logs` (canonical `/admin/*` paths) — always served with `X-Robots-Tag: noindex, nofollow` and `Disallow: /` |
+| **API / Health** | Both domains | `/api/health` (liveness), `/api/health/ready` (env + Supabase readiness) |
+| **Auth / Storage API** | Admin domain (and localhost/preview) | `/api/auth/callback`, `/api/storage/signed-upload`, `/api/storage/signed-url`, `/api/storage/object` |
+
+Locally (`http://localhost:3000`) and on Vercel Preview URLs, both the public portfolio and `/admin/*` routes are served from the same host.
 
 ---
 
@@ -30,8 +35,18 @@ Copy `.env.example` to `.env.local` for local development and configure the same
 
 ```ini
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
+PUBLIC_SITE_URL=http://localhost:3000
+ADMIN_SITE_URL=http://localhost:3000
 NEXT_PUBLIC_SUPABASE_URL=https://your-project-ref.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key-here
+```
+
+For Vercel Production:
+
+```ini
+NEXT_PUBLIC_SITE_URL=https://thirukailash.vercel.app
+PUBLIC_SITE_URL=https://thirukailash.vercel.app
+ADMIN_SITE_URL=https://thiru-admin.vercel.app
 ```
 
 > **Security**: Never place a `service_role` or `sb_secret_*` key in any `NEXT_PUBLIC_` variable, and never commit `.env.local`.
@@ -64,13 +79,13 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_your-key-here
 
 In **Supabase Dashboard → Authentication → URL Configuration**:
 
-- **Site URL**: `https://<your-production-domain>`
+- **Site URL**: `https://thirukailash.vercel.app`
 - **Redirect URLs**:
   - `http://localhost:3000/api/auth/callback`
   - `http://localhost:3000/api/auth/callback**`
-  - `https://<your-production-domain>/api/auth/callback`
-  - `https://<your-production-domain>/api/auth/callback**`
-  - `https://*-<your-vercel-scope>.vercel.app/api/auth/callback**` (scoped strictly to your Vercel team/account preview pattern)
+  - `https://thiru-admin.vercel.app/api/auth/callback`
+  - `https://thiru-admin.vercel.app/api/auth/callback**`
+  - `https://*-thiru-4b68.vercel.app/api/auth/callback**` (scoped strictly to your Vercel team preview pattern)
 
 Disable **Allow new users to sign up** if only the portfolio owner should have an Auth account.
 
@@ -103,6 +118,7 @@ npm run dev
 
 1. Import `https://github.com/thirukailashdevil-cloud/portfolio.git` (branch `main`) in Vercel.
 2. Framework Preset: **Next.js** (Build: `npm run build`, Install: `npm ci`).
-3. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL` per environment.
-4. Deploy Preview, verify `/api/health/ready`, auth, CRUD, contact form, and uploads.
-5. Promote/deploy Production and update Supabase Auth Redirect URLs with the live domain.
+3. Configure `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `PUBLIC_SITE_URL`, and `ADMIN_SITE_URL` per environment.
+4. Assign both production domains (`thirukailash.vercel.app` and `thiru-admin.vercel.app`) to the `thiru-portfolio` project.
+5. Deploy Preview, verify `/api/health/ready`, auth, CRUD, contact form, and uploads.
+6. Promote/deploy Production and update Supabase Auth Redirect URLs with `https://thiru-admin.vercel.app/api/auth/callback**`.

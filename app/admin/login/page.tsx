@@ -2,7 +2,7 @@ import React from "react";
 import { redirect } from "next/navigation";
 import { AdminLoginClient } from "@/components/admin/AdminLoginClient";
 import { requireAdmin } from "@/lib/supabase/admin";
-import { isSupabaseConfigured, sanitizeRedirectPath } from "@/lib/env";
+import { getPublicSiteUrl, isSupabaseConfigured, sanitizeRedirectPath } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +28,7 @@ export default async function AdminLoginPage({
       initialError={params.error}
       resetSuccess={params.reset === "success"}
       supabaseConfigured={configured}
+      publicSiteUrl={getPublicSiteUrl()}
     />
   );
 }

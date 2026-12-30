@@ -111,18 +111,44 @@ export function requireSupabaseConfig(): { url: string; publishableKey: string }
   return { url: config.url, publishableKey: config.publishableKey };
 }
 
-export function getSiteUrl(): string {
-  const explicit = process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (explicit && !isPlaceholder(explicit)) {
-    try {
-      const parsed = new URL(explicit);
-      if (parsed.protocol === "https:" || parsed.protocol === "http:") {
-        return parsed.origin;
-      }
-    } catch {
-      // Fall through to Vercel / localhost defaults
+function parseHttpOrigin(raw: string | undefined): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed || isPlaceholder(trimmed)) return null;
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === "https:" || parsed.protocol === "http:") {
+      return parsed.origin;
     }
+  } catch {
+    return null;
   }
+  return null;
+}
+
+export function normalizeHost(rawHost: string | null | undefined): string {
+  if (!rawHost || typeof rawHost !== "string") return "";
+  const first = rawHost.split(",")[0].trim().toLowerCase();
+  if (!first) return "";
+  // IPv6 bracketed host literal e.g. [::1]:3000
+  if (first.startsWith("[")) {
+    const end = first.indexOf("]");
+    return end !== -1 ? first.slice(0, end + 1) : first;
+  }
+  // Strip optional port
+  const colonIdx = first.indexOf(":");
+  return colonIdx !== -1 ? first.slice(0, colonIdx) : first;
+}
+
+export function getRequestHost(headersLike: Headers): string {
+  return normalizeHost(headersLike.get("x-forwarded-host") || headersLike.get("host"));
+}
+
+export function getPublicSiteUrl(): string {
+  const explicitPublic = parseHttpOrigin(process.env.PUBLIC_SITE_URL);
+  if (explicitPublic) return explicitPublic;
+
+  const explicitNextPublic = parseHttpOrigin(process.env.NEXT_PUBLIC_SITE_URL);
+  if (explicitNextPublic) return explicitNextPublic;
 
   const vercelProd = process.env.VERCEL_PROJECT_PRODUCTION_URL?.trim();
   if (vercelProd) {
@@ -137,7 +163,73 @@ export function getSiteUrl(): string {
   return "http://localhost:3000";
 }
 
+export function getAdminSiteUrl(): string {
+  const explicitAdmin = parseHttpOrigin(process.env.ADMIN_SITE_URL);
+  if (explicitAdmin) return explicitAdmin;
+
+  const explicitNextAdmin = parseHttpOrigin(process.env.NEXT_PUBLIC_ADMIN_SITE_URL);
+  if (explicitNextAdmin) return explicitNextAdmin;
+
+  return getPublicSiteUrl();
+}
+
+export function getSiteUrl(): string {
+  return getPublicSiteUrl();
+}
+
+export function getConfiguredPublicHost(): string | null {
+  const origin =
+    parseHttpOrigin(process.env.PUBLIC_SITE_URL) ||
+    parseHttpOrigin(process.env.NEXT_PUBLIC_SITE_URL);
+  if (!origin) return null;
+  try {
+    return normalizeHost(new URL(origin).host) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function getConfiguredAdminHost(): string | null {
+  const origin =
+    parseHttpOrigin(process.env.ADMIN_SITE_URL) ||
+    parseHttpOrigin(process.env.NEXT_PUBLIC_ADMIN_SITE_URL);
+  if (!origin) return null;
+  try {
+    return normalizeHost(new URL(origin).host) || null;
+  } catch {
+    return null;
+  }
+}
+
+export function isSeparateAdminHostConfigured(): boolean {
+  const adminHost = getConfiguredAdminHost();
+  const publicHost = getConfiguredPublicHost();
+  return Boolean(adminHost && adminHost !== publicHost);
+}
+
+export function isAdminHostname(rawHost: string | null | undefined): boolean {
+  if (!isSeparateAdminHostConfigured()) return false;
+  const adminHost = getConfiguredAdminHost();
+  const normalized = normalizeHost(rawHost);
+  return Boolean(adminHost && normalized && normalized === adminHost);
+}
+
+export function isPublicOnlyHostname(rawHost: string | null | undefined): boolean {
+  if (!isSeparateAdminHostConfigured()) return false;
+  const publicHost = getConfiguredPublicHost();
+  const normalized = normalizeHost(rawHost);
+  return Boolean(publicHost && normalized && normalized === publicHost);
+}
+
 export function resolveRequestOrigin(request: Request): string {
+  const requestHost = getRequestHost(request.headers);
+  if (isAdminHostname(requestHost)) {
+    return getAdminSiteUrl();
+  }
+  if (isPublicOnlyHostname(requestHost)) {
+    return getPublicSiteUrl();
+  }
+
   const forwardedHost = request.headers.get("x-forwarded-host");
   const forwardedProto = request.headers.get("x-forwarded-proto") || "https";
   if (forwardedHost) {
@@ -150,7 +242,7 @@ export function resolveRequestOrigin(request: Request): string {
   try {
     return new URL(request.url).origin;
   } catch {
-    return getSiteUrl();
+    return getPublicSiteUrl();
   }
 }
 
