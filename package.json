@@ -7,7 +7,9 @@
     "build": "next build",
     "start": "next start -H 0.0.0.0",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify:supabase": "node scripts/verify-supabase.mjs",
+    "verify:health": "node scripts/verify-health.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.5.2",
