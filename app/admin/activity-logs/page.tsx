@@ -48,7 +48,7 @@ export default async function AdminActivityLogsPage() {
                         {new Date(log.created_at).toLocaleString()}
                       </td>
                       <td className="px-4 py-3">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono bg-sky-500/10 text-sky-500 dark:text-sky-400 border border-sky-500/20">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold font-mono bg-[#0066FF]/15 text-[#00E5FF] border border-[#0066FF]/30">
                           {log.action}
                         </span>
                       </td>

@@ -101,7 +101,7 @@ export function ExperienceManager({ initialExperiences }: { initialExperiences: 
             >
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-sky-500/10 text-sky-400 border border-sky-500/20">
+                  <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#0066FF]/15 text-[#00E5FF] border border-[#0066FF]/30">
                     {exp.employment_type}
                   </span>
                   {!exp.is_visible && (

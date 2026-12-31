@@ -3,7 +3,7 @@ import { AdminLayoutClient } from "@/components/admin/AdminLayoutClient";
 import { getPublicSiteUrl, isSupabaseConfigured } from "@/lib/env";
 
 export const metadata = {
-  title: "Admin CMS – Thirukailash Portfolio",
+  title: "Admin CMS – Thirukailash.R.N.",
   robots: {
     index: false,
     follow: false,

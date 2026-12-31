@@ -156,7 +156,7 @@ export function AchievementsManager({ initialAchievements }: { initialAchievemen
               >
                 <div className="space-y-3">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                    <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/25">
                       {ach.category}
                     </span>
                     <span className="text-xs font-mono text-muted flex items-center gap-1">

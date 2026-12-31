@@ -46,14 +46,14 @@ export default async function ProjectDetailPage({
         {/* Hero Title and Meta */}
         <Reveal delay={0.06} className="space-y-4">
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="px-3 py-1 text-xs font-semibold rounded-full bg-sky-500/10 text-sky-500 dark:text-sky-400 border border-sky-500/20">
+            <span className="px-3 py-1 text-xs font-semibold rounded-full bg-[#0066FF]/15 text-[#00E5FF] border border-[#0066FF]/30">
               {project.category} Project
             </span>
-            <span className="px-3 py-1 text-xs font-semibold rounded-full bg-emerald-500/10 text-emerald-500 dark:text-emerald-400 border border-emerald-500/20">
+            <span className="px-3 py-1 text-xs font-semibold rounded-full bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/25">
               Status: {project.dev_status}
             </span>
             {project.is_featured && (
-              <span className="px-3 py-1 text-xs font-semibold rounded-full bg-amber-500/10 text-amber-500 dark:text-amber-400 border border-amber-500/20 flex items-center gap-1">
+              <span className="px-3 py-1 text-xs font-semibold rounded-full bg-card text-[#00E5FF] border border-[#00E5FF]/35 flex items-center gap-1">
                 <Sparkles className="w-3 h-3" />
                 Featured
               </span>
@@ -75,7 +75,7 @@ export default async function ProjectDetailPage({
                   href={project.demo_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary-hover shadow-lg transition-all hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl btn-electric font-semibold text-xs hover:-translate-y-0.5"
                 >
                   <span>Launch Live Application</span>
                   <ExternalLink className="w-4 h-4" />
@@ -86,7 +86,7 @@ export default async function ProjectDetailPage({
                   href={project.github_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-card text-foreground font-semibold text-xs hover:bg-muted-background transition-all hover:-translate-y-0.5"
+                  className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-card text-foreground font-semibold text-xs hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-all hover:-translate-y-0.5"
                 >
                   <Github className="w-4 h-4" />
                   <span>View Source Code</span>
@@ -99,7 +99,7 @@ export default async function ProjectDetailPage({
         {/* Cover Image with Clip-Path Mask Reveal */}
         {project.cover_image_url && (
           <MaskReveal delay={0.12}>
-            <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden border border-border shadow-2xl bg-slate-950">
+            <div className="relative aspect-[16/9] w-full rounded-3xl overflow-hidden border border-border shadow-[0_24px_80px_-24px_rgba(0,102,255,0.4)] bg-black">
               <Image
                 src={project.cover_image_url}
                 alt={project.title}
@@ -113,16 +113,16 @@ export default async function ProjectDetailPage({
         )}
 
         {/* Tech Stack Matrix */}
-        <Reveal className="p-6 rounded-2xl border border-border bg-card/60 backdrop-blur-md space-y-3">
+        <Reveal className="p-6 rounded-2xl elevated-card space-y-3">
           <h3 className="text-xs font-mono font-semibold uppercase tracking-wider text-muted flex items-center gap-2">
-            <Code2 className="w-4 h-4 text-primary" />
+            <Code2 className="w-4 h-4 text-[#00E5FF]" />
             <span>Technologies & Engineering Stack</span>
           </h3>
           <div className="flex flex-wrap gap-2 pt-1">
             {project.technologies.map((tech, idx) => (
               <span
                 key={idx}
-                className="px-3 py-1.5 text-xs font-mono font-medium rounded-lg bg-muted-background border border-border text-foreground hover:border-primary/40 transition-colors"
+                className="px-3 py-1.5 text-xs font-mono font-medium rounded-lg bg-background-alt border border-border text-foreground hover:border-[#00E5FF]/40 transition-colors"
               >
                 {tech}
               </span>
@@ -132,8 +132,8 @@ export default async function ProjectDetailPage({
 
         {/* Project Objective */}
         {project.objective && (
-          <Reveal className="p-6 sm:p-8 rounded-2xl border border-emerald-500/30 bg-emerald-500/5 space-y-3">
-            <h3 className="text-sm font-semibold uppercase tracking-wider text-emerald-500 font-mono flex items-center gap-2">
+          <Reveal className="p-6 sm:p-8 rounded-2xl border border-[#0066FF]/35 bg-[#0066FF]/10 space-y-3">
+            <h3 className="text-sm font-semibold uppercase tracking-wider text-[#00E5FF] font-mono flex items-center gap-2">
               <Target className="w-4 h-4" />
               <span>Project Objective & Vision</span>
             </h3>
@@ -164,8 +164,8 @@ export default async function ProjectDetailPage({
             <StaggerGrid stagger={0.05} className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {project.features.map((feat, idx) => (
                 <StaggerItem key={idx}>
-                  <div className="h-full p-4 rounded-xl border border-border bg-card/40 hover:border-emerald-500/40 transition-colors flex items-start gap-3">
-                    <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />
+                  <div className="h-full p-4 rounded-xl elevated-card flex items-start gap-3">
+                    <CheckCircle2 className="w-5 h-5 text-[#00E5FF] shrink-0 mt-0.5" />
                     <span className="text-sm text-foreground/90 leading-relaxed">
                       {feat}
                     </span>
@@ -187,7 +187,7 @@ export default async function ProjectDetailPage({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
               {project.gallery_images.map((img, idx) => (
                 <MaskReveal key={idx} delay={idx * 0.08}>
-                  <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-border bg-slate-950 group">
+                  <div className="relative aspect-[16/10] rounded-2xl overflow-hidden border border-border bg-black group">
                     <Image
                       src={img}
                       alt={`${project.title} screenshot ${idx + 1}`}
@@ -206,7 +206,7 @@ export default async function ProjectDetailPage({
         <Reveal className="pt-10 border-t border-border flex flex-wrap items-center justify-between gap-4">
           <Link
             href="/projects"
-            className="inline-flex items-center gap-2 text-xs font-semibold text-primary hover:text-primary-hover group"
+            className="inline-flex items-center gap-2 text-xs font-semibold text-[#00E5FF] hover:text-white transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             <span className="animated-underline">Explore Other Projects</span>
@@ -214,7 +214,7 @@ export default async function ProjectDetailPage({
 
           <Link
             href="/contact"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-primary text-primary-foreground text-xs font-semibold hover:bg-primary-hover transition-all hover:-translate-y-0.5"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl btn-electric text-xs font-semibold hover:-translate-y-0.5"
           >
             <span>Inquire About Similar Work</span>
           </Link>

@@ -282,7 +282,7 @@ export function ProjectsManager({
                         onClick={() => handleTogglePublish(project.id, project.status)}
                         className={`px-2.5 py-0.5 rounded-full text-[10px] font-semibold border transition-colors ${
                           project.status === "published"
-                            ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/30"
+                            ? "bg-[#00E5FF]/10 text-[#00E5FF] border-[#00E5FF]/30"
                             : "bg-amber-500/10 text-amber-500 border-amber-500/30"
                         }`}
                         title="Click to toggle publish status"
@@ -405,7 +405,7 @@ export function ProjectsManager({
                       />
                     </label>
                     <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold cursor-pointer hover:bg-muted-background">
-                      <Plus className="w-3.5 h-3.5 text-emerald-500" />
+                      <Plus className="w-3.5 h-3.5 text-[#00E5FF]" />
                       <span>Add Gallery Image</span>
                       <input
                         type="file"

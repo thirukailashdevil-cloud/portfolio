@@ -63,7 +63,6 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate={false}>
-      {/* Honeypot field for bot spam prevention */}
       <div className="hidden" aria-hidden="true">
         <label htmlFor="company_website">Do not fill this out</label>
         <input
@@ -75,7 +74,6 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
         />
       </div>
 
-      {/* Animated Success / Error Feedback */}
       <AnimatePresence mode="wait">
         {status.type === "success" && (
           <motion.div
@@ -86,10 +84,10 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.25, ease: MOTION_EASE.out }}
-            className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 flex items-start gap-3"
+            className="p-4 rounded-xl border border-[#00E5FF]/35 bg-[#00E5FF]/10 text-[#00E5FF] flex items-start gap-3"
           >
             <CheckCircle2 className="w-5 h-5 shrink-0 mt-0.5" />
-            <p className="text-xs sm:text-sm">{status.message}</p>
+            <p className="text-xs sm:text-sm text-foreground">{status.message}</p>
           </motion.div>
         )}
 
@@ -101,7 +99,7 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
             animate={{ opacity: 1, y: 0, scale: 1 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.25, ease: MOTION_EASE.out }}
-            className="p-4 rounded-xl border border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400 flex items-start gap-3"
+            className="p-4 rounded-xl border border-rose-500/35 bg-rose-500/10 text-rose-400 flex items-start gap-3"
           >
             <AlertCircle className="w-5 h-5 shrink-0 mt-0.5" />
             <div className="space-y-1 text-xs sm:text-sm">
@@ -120,7 +118,7 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
         <div className="space-y-2">
           <label htmlFor="full_name" className="text-xs font-semibold text-foreground">
-            Full Name <span className="text-rose-500">*</span>
+            Full Name <span className="text-[#00E5FF]">*</span>
           </label>
           <input
             id="full_name"
@@ -131,13 +129,13 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
             maxLength={120}
             disabled={loading}
             placeholder="e.g. Priya Sharma"
-            className="w-full px-4 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm text-foreground placeholder:text-muted transition-all duration-200 disabled:opacity-60"
+            className="w-full px-4 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] focus:border-[#00E5FF] text-sm text-foreground placeholder:text-muted transition-all duration-200 disabled:opacity-60"
           />
         </div>
 
         <div className="space-y-2">
           <label htmlFor="email" className="text-xs font-semibold text-foreground">
-            Email Address <span className="text-rose-500">*</span>
+            Email Address <span className="text-[#00E5FF]">*</span>
           </label>
           <input
             id="email"
@@ -148,14 +146,14 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
             maxLength={254}
             disabled={loading}
             placeholder="e.g. priya@company.com"
-            className="w-full px-4 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm text-foreground placeholder:text-muted transition-all duration-200 disabled:opacity-60"
+            className="w-full px-4 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] focus:border-[#00E5FF] text-sm text-foreground placeholder:text-muted transition-all duration-200 disabled:opacity-60"
           />
         </div>
       </div>
 
       <div className="space-y-2">
         <label htmlFor="subject" className="text-xs font-semibold text-foreground">
-          Subject <span className="text-rose-500">*</span>
+          Subject <span className="text-[#00E5FF]">*</span>
         </label>
         <input
           id="subject"
@@ -166,14 +164,14 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
           maxLength={200}
           disabled={loading}
           placeholder="e.g. Internship Opportunity / Full-Stack Project Inquiry"
-          className="w-full px-4 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm text-foreground placeholder:text-muted transition-all duration-200 disabled:opacity-60"
+          className="w-full px-4 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] focus:border-[#00E5FF] text-sm text-foreground placeholder:text-muted transition-all duration-200 disabled:opacity-60"
         />
       </div>
 
       <div className="space-y-2">
         <div className="flex items-center justify-between">
           <label htmlFor="message" className="text-xs font-semibold text-foreground">
-            Your Message <span className="text-rose-500">*</span>
+            Your Message <span className="text-[#00E5FF]">*</span>
           </label>
           <span className="text-[11px] font-mono text-muted tabular-nums">
             {messageLength} / 5000
@@ -189,7 +187,7 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
           disabled={loading}
           onChange={(e) => setMessageLength(e.target.value.length)}
           placeholder="Describe your project, internship opportunity, or question..."
-          className="w-full px-4 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 focus:border-sky-500 text-sm text-foreground placeholder:text-muted resize-y transition-all duration-200 disabled:opacity-60"
+          className="w-full px-4 py-3 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] focus:border-[#00E5FF] text-sm text-foreground placeholder:text-muted resize-y transition-all duration-200 disabled:opacity-60"
         />
       </div>
 
@@ -199,7 +197,7 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
           disabled={loading}
           whileHover={loading ? undefined : { y: -1 }}
           whileTap={loading ? undefined : { scale: 0.98 }}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl bg-primary text-primary-foreground font-bold text-sm hover:bg-primary-hover shadow-lg shadow-sky-500/20 transition-colors disabled:opacity-50 disabled:cursor-not-allowed group"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl btn-electric font-bold text-sm disabled:opacity-50 disabled:cursor-not-allowed group"
         >
           {loading ? (
             <>

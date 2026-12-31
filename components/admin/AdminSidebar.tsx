@@ -10,6 +10,7 @@ import { MOTION_EASE } from "@/lib/motion";
 import {
   LayoutDashboard,
   User,
+  Info,
   FolderGit2,
   Code2,
   Briefcase,
@@ -27,7 +28,8 @@ import {
 } from "lucide-react";
 
 const ADMIN_NAV = [
-  { name: "Overview", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "Home", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "About Me", href: "/admin/about", icon: Info },
   { name: "Profile", href: "/admin/profile", icon: User },
   { name: "Projects", href: "/admin/projects", icon: FolderGit2 },
   { name: "Skills", href: "/admin/skills", icon: Code2 },
@@ -75,14 +77,14 @@ export function AdminSidebar({
       <div>
         <div className="h-16 flex items-center justify-between px-4 border-b border-border">
           <div className="flex items-center gap-3 overflow-hidden">
-            <RTLogo size="sm" href="/admin/dashboard" />
+            <RTLogo size="sm" href="/admin/dashboard" showWordmark={false} />
             {(!collapsed || isMobileDrawer) && (
               <div className="truncate">
                 <span className="font-bold text-sm text-foreground block truncate">
-                  Admin CMS
+                  Thirukailash.R.N.
                 </span>
-                <span className="text-[10px] font-mono text-emerald-500 uppercase tracking-wider block">
-                  Control Panel
+                <span className="text-[10px] font-mono text-[#00E5FF] uppercase tracking-wider block">
+                  Admin CMS
                 </span>
               </div>
             )}
@@ -126,10 +128,10 @@ export function AdminSidebar({
                 key={item.name}
                 href={item.href}
                 prefetch={true}
-                className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-colors group ${
+                className={`relative flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all group ${
                   active
-                    ? "bg-primary text-primary-foreground shadow-sm"
-                    : "text-muted hover:text-foreground hover:bg-muted-background"
+                    ? "bg-[#0066FF] text-white shadow-[0_0_20px_-6px_rgba(0,102,255,0.85)]"
+                    : "text-muted hover:text-foreground hover:bg-background-alt"
                 }`}
                 title={collapsed && !isMobileDrawer ? item.name : undefined}
               >

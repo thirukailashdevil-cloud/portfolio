@@ -2,34 +2,40 @@
 @tailwind components;
 @tailwind utilities;
 
+/* Light theme fallback (ThemeToggle) */
 :root {
-  --background: #f8fafc;
-  --foreground: #0f172a;
+  --background: #f6f8fa;
+  --background-alt: #eef2f6;
+  --foreground: #05070a;
   --card: #ffffff;
-  --card-foreground: #0f172a;
-  --border: #e2e8f0;
-  --muted: #64748b;
-  --muted-background: #f1f5f9;
-  --primary: #0284c7;
+  --card-foreground: #05070a;
+  --border: #d0d7de;
+  --border-glow: rgba(0, 102, 255, 0.35);
+  --muted: #57606a;
+  --muted-background: #eaeef2;
+  --primary: #0066ff;
   --primary-foreground: #ffffff;
-  --accent: #059669;
-  --accent-foreground: #ffffff;
-  --ring: #38bdf8;
+  --accent: #00b8d4;
+  --accent-foreground: #000000;
+  --ring: #00e5ff;
 }
 
+/* Official brand palette: Pure Black + Electric Blue + Neon Cyan */
 .dark {
-  --background: #090d16;
-  --foreground: #f1f5f9;
-  --card: #0f172a;
-  --card-foreground: #f1f5f9;
-  --border: #1e293b;
-  --muted: #94a3b8;
-  --muted-background: #131b2e;
-  --primary: #38bdf8;
-  --primary-foreground: #090d16;
-  --accent: #10b981;
-  --accent-foreground: #090d16;
-  --ring: #38bdf8;
+  --background: #000000;
+  --background-alt: #05070a;
+  --foreground: #ffffff;
+  --card: #0d1117;
+  --card-foreground: #ffffff;
+  --border: rgba(255, 255, 255, 0.09);
+  --border-glow: rgba(0, 229, 255, 0.32);
+  --muted: #8b949e;
+  --muted-background: #05070a;
+  --primary: #0066ff;
+  --primary-foreground: #ffffff;
+  --accent: #00e5ff;
+  --accent-foreground: #000000;
+  --ring: #00e5ff;
 }
 
 * {
@@ -38,6 +44,7 @@
 
 html {
   scroll-behavior: smooth;
+  background-color: var(--background);
 }
 
 body {
@@ -45,6 +52,31 @@ body {
   color: var(--foreground);
   font-feature-settings: "cv02", "cv03", "cv04", "cv11";
   overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ambient architectural lighting layer */
+.dark .ambient-canvas {
+  background-image:
+    radial-gradient(ellipse 75% 45% at 50% -10%, rgba(0, 102, 255, 0.16), transparent 65%),
+    radial-gradient(ellipse 45% 30% at 88% 18%, rgba(0, 229, 255, 0.08), transparent 60%),
+    radial-gradient(ellipse 40% 35% at 10% 80%, rgba(0, 102, 255, 0.07), transparent 65%);
+}
+
+/* Subtle engineering grid pattern */
+.tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+:root:not(.dark) .tech-grid {
+  background-image:
+    linear-gradient(to right, rgba(5, 7, 10, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(5, 7, 10, 0.04) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
 /* Custom scrollbar */
@@ -58,26 +90,59 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--border);
+  background: #1f2937;
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: var(--muted);
+  background: #0066ff;
 }
 
-/* Monogram RT gradient badge */
+/* Electric Blue + Neon Cyan monogram badge */
 .rt-badge {
-  background: linear-gradient(135deg, #0ea5e9 0%, #10b981 100%);
+  background: linear-gradient(135deg, #0066ff 0%, #00e5ff 100%);
 }
 
 .rt-badge-dark {
-  background: linear-gradient(135deg, #0284c7 0%, #059669 100%);
+  background: linear-gradient(135deg, #0052cc 0%, #00b8d4 100%);
 }
 
-/* Subtle glow */
+/* Layered elevated card surface */
+.elevated-card {
+  background-color: var(--card);
+  border: 1px solid var(--border);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
+  transition: border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.elevated-card:hover {
+  border-color: rgba(0, 229, 255, 0.35);
+  box-shadow: 0 20px 50px -24px rgba(0, 102, 255, 0.35),
+    0 0 0 1px rgba(0, 229, 255, 0.14) inset;
+}
+
+/* Subtle electric ambient glow */
 .subtle-glow {
-  box-shadow: 0 0 50px -12px rgba(14, 165, 233, 0.15);
+  box-shadow: 0 0 56px -14px rgba(0, 102, 255, 0.38);
+}
+
+.cyan-accent-line {
+  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.65), rgba(0, 102, 255, 0.45), transparent);
+}
+
+/* Primary Electric Blue button with soft glow */
+.btn-electric {
+  background-color: #0066ff;
+  color: #ffffff;
+  box-shadow: 0 8px 28px -10px rgba(0, 102, 255, 0.72);
+  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.btn-electric:hover {
+  background-color: #0052cc;
+  box-shadow: 0 12px 34px -8px rgba(0, 229, 255, 0.45);
 }
 
 /* Animated hover underline for inline navigation/links */
@@ -92,7 +157,7 @@ body {
   bottom: -2px;
   width: 100%;
   height: 1.5px;
-  background: currentColor;
+  background: linear-gradient(90deg, #0066ff, #00e5ff);
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -132,9 +197,9 @@ body {
 .skeleton-shimmer {
   background: linear-gradient(
     90deg,
-    var(--muted-background) 25%,
-    var(--border) 50%,
-    var(--muted-background) 75%
+    var(--card) 25%,
+    rgba(0, 102, 255, 0.14) 50%,
+    var(--card) 75%
   );
   background-size: 200% 100%;
   animation: shimmer 1.6s infinite linear;

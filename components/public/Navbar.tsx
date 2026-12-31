@@ -50,19 +50,19 @@ export function Navbar() {
       transition={{ duration: 0.45, ease: MOTION_EASE.out }}
       className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
         scrolled
-          ? "bg-background/85 backdrop-blur-xl border-b border-border shadow-sm py-3"
+          ? "bg-background/85 backdrop-blur-2xl border-b border-border shadow-[0_10px_40px_-20px_rgba(0,102,255,0.28)] py-3"
           : "bg-transparent py-5"
       }`}
     >
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex items-center justify-between">
-          {/* Brand Logo */}
+        <div className="flex items-center justify-between gap-4">
+          {/* Dynamic Brand Logo + Thirukailash.R.N. */}
           <RTLogo href="/" />
 
-          {/* Desktop Navigation with shared layoutId active pill */}
+          {/* Desktop Navigation with Electric Blue active pill */}
           <nav
             aria-label="Primary navigation"
-            className="hidden lg:flex items-center gap-0.5 bg-card/70 backdrop-blur-md px-2 py-1.5 rounded-full border border-border shadow-sm"
+            className="hidden lg:flex items-center gap-0.5 bg-card/80 backdrop-blur-xl px-2 py-1.5 rounded-full border border-border"
           >
             {NAV_ITEMS.map((item) => {
               const isActive =
@@ -77,7 +77,7 @@ export function Navbar() {
                   prefetch={true}
                   className={`relative px-3.5 py-1.5 text-xs font-medium rounded-full transition-colors duration-200 ${
                     isActive
-                      ? "text-primary-foreground font-semibold"
+                      ? "text-white font-semibold"
                       : "text-muted hover:text-foreground"
                   }`}
                 >
@@ -85,7 +85,7 @@ export function Navbar() {
                     <motion.span
                       layoutId="navbar-active-pill"
                       transition={MOTION_SPRING.indicator}
-                      className="absolute inset-0 rounded-full bg-primary shadow-sm -z-10"
+                      className="absolute inset-0 rounded-full bg-[#0066FF] shadow-[0_0_20px_-4px_rgba(0,102,255,0.75)] -z-10"
                     />
                   )}
                   <span className="relative z-10">{item.name}</span>
@@ -94,13 +94,13 @@ export function Navbar() {
             })}
           </nav>
 
-          {/* Action Area: Theme Toggle & Contact Button */}
-          <div className="flex items-center gap-3">
+          {/* Action Area */}
+          <div className="flex items-center gap-2.5 sm:gap-3">
             <ThemeToggle />
 
             <Link
               href="/contact"
-              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover shadow-sm transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group"
+              className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl btn-electric hover:-translate-y-0.5 active:translate-y-0 group"
             >
               <span>Get in Touch</span>
               <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -110,7 +110,7 @@ export function Navbar() {
             <button
               type="button"
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className="lg:hidden p-2 rounded-xl border border-border bg-card/70 backdrop-blur-md text-foreground hover:bg-muted-background focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 transition-colors"
+              className="lg:hidden p-2 rounded-xl border border-border bg-card/80 backdrop-blur-md text-foreground hover:border-[#00E5FF]/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] transition-colors"
               aria-label="Toggle navigation menu"
               aria-expanded={mobileMenuOpen}
             >
@@ -152,7 +152,7 @@ export function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.24, ease: MOTION_EASE.out }}
-            className="lg:hidden fixed inset-x-0 top-[68px] bg-background/95 backdrop-blur-2xl border-b border-border shadow-2xl p-6"
+            className="lg:hidden fixed inset-x-0 top-[68px] bg-background/95 backdrop-blur-2xl border-b border-border shadow-[0_24px_60px_-20px_rgba(0,102,255,0.4)] p-5 sm:p-6 max-h-[calc(100vh-76px)] overflow-y-auto"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col gap-1.5">
               {NAV_ITEMS.map((item, idx) => {
@@ -178,8 +178,8 @@ export function Navbar() {
                       onClick={() => setMobileMenuOpen(false)}
                       className={`block px-4 py-3 text-sm font-medium rounded-xl transition-colors ${
                         isActive
-                          ? "bg-primary text-primary-foreground font-semibold"
-                          : "text-foreground/80 hover:text-foreground hover:bg-muted-background"
+                          ? "bg-[#0066FF] text-white font-semibold shadow-[0_0_20px_-6px_rgba(0,102,255,0.8)]"
+                          : "text-foreground/80 hover:text-foreground hover:bg-card"
                       }`}
                     >
                       {item.name}
@@ -191,7 +191,7 @@ export function Navbar() {
                 <Link
                   href="/contact"
                   onClick={() => setMobileMenuOpen(false)}
-                  className="w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold rounded-xl bg-primary text-primary-foreground hover:bg-primary-hover transition-colors"
+                  className="w-full py-3 flex items-center justify-center gap-2 text-sm font-semibold rounded-xl btn-electric"
                 >
                   <span>Get in Touch</span>
                   <ArrowUpRight className="w-4 h-4" />

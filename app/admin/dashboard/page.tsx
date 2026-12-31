@@ -7,6 +7,7 @@ import {
   getAdminMessages,
 } from "@/lib/db/admin-queries";
 import { AdminErrorState } from "@/components/admin/AdminFeedback";
+import { LogoEditorCard } from "@/components/admin/LogoEditorCard";
 import { CountUpStat } from "@/components/motion/CountUpStat";
 import { getPublicSiteUrl } from "@/lib/env";
 import {
@@ -21,6 +22,7 @@ import {
   Eye,
   FileText,
   User,
+  Info,
   Settings,
 } from "lucide-react";
 
@@ -46,7 +48,7 @@ export default async function AdminDashboardPage() {
       value: stats.totalProjects,
       sub: `${stats.publishedProjects} Published • ${stats.draftProjects} Drafts`,
       icon: FolderGit2,
-      color: "text-sky-400 bg-sky-500/10",
+      color: "text-[#00E5FF] bg-[#0066FF]/15 border border-[#0066FF]/30",
       href: "/admin/projects",
     },
     {
@@ -54,7 +56,7 @@ export default async function AdminDashboardPage() {
       value: stats.totalSkills,
       sub: "All registered skills",
       icon: Code2,
-      color: "text-emerald-400 bg-emerald-500/10",
+      color: "text-[#00E5FF] bg-[#00E5FF]/10 border border-[#00E5FF]/25",
       href: "/admin/skills",
     },
     {
@@ -62,7 +64,7 @@ export default async function AdminDashboardPage() {
       value: stats.experienceEntries,
       sub: "Internships & Leadership",
       icon: Briefcase,
-      color: "text-cyan-400 bg-cyan-500/10",
+      color: "text-[#00E5FF] bg-[#0066FF]/15 border border-[#0066FF]/30",
       href: "/admin/experience",
     },
     {
@@ -70,7 +72,7 @@ export default async function AdminDashboardPage() {
       value: stats.educationEntries,
       sub: "Academic records",
       icon: GraduationCap,
-      color: "text-indigo-400 bg-indigo-500/10",
+      color: "text-[#00E5FF] bg-[#00E5FF]/10 border border-[#00E5FF]/25",
       href: "/admin/education",
     },
     {
@@ -78,7 +80,7 @@ export default async function AdminDashboardPage() {
       value: stats.achievements,
       sub: "Accolades & honors",
       icon: Award,
-      color: "text-amber-400 bg-amber-500/10",
+      color: "text-[#00E5FF] bg-[#0066FF]/15 border border-[#0066FF]/30",
       href: "/admin/achievements",
     },
     {
@@ -88,8 +90,8 @@ export default async function AdminDashboardPage() {
       icon: Mail,
       color:
         stats.unreadMessages > 0
-          ? "text-rose-400 bg-rose-500/10"
-          : "text-muted bg-muted-background",
+          ? "text-rose-400 bg-rose-500/10 border border-rose-500/30"
+          : "text-muted bg-background-alt border border-border",
       href: "/admin/messages",
     },
   ];
@@ -97,36 +99,47 @@ export default async function AdminDashboardPage() {
   return (
     <div className="space-y-8">
       {/* Welcome Banner */}
-      <div className="p-6 sm:p-8 rounded-3xl border border-border bg-gradient-to-r from-sky-950/20 via-card to-emerald-950/20 flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-sm">
+      <div className="relative overflow-hidden p-6 sm:p-8 rounded-3xl border border-[#0066FF]/35 bg-gradient-to-r from-[#0066FF]/15 via-[#0D1117] to-black flex flex-col sm:flex-row sm:items-center justify-between gap-6 shadow-[0_24px_80px_-28px_rgba(0,102,255,0.45)]">
+        <div aria-hidden="true" className="absolute top-0 inset-x-0 h-px cyan-accent-line" />
         <div className="space-y-2">
-          <span className="text-xs font-mono font-semibold text-emerald-500 uppercase tracking-wider">
-            Operational Dashboard
+          <span className="text-xs font-mono font-semibold text-[#00E5FF] uppercase tracking-wider">
+            Thirukailash.R.N. • Operational Home
           </span>
-          <h2 className="text-2xl sm:text-3xl font-black text-foreground">
+          <h2 className="text-2xl sm:text-3xl font-black text-white">
             Welcome Back
           </h2>
-          <p className="text-xs sm:text-sm text-muted max-w-xl">
-            Signed in as <span className="font-mono text-foreground">{admin.email}</span>. All metrics below are queried live from Supabase PostgreSQL.
+          <p className="text-xs sm:text-sm text-[#8B949E] max-w-xl">
+            Signed in as <span className="font-mono text-white">{admin.email}</span>. All metrics below are queried live from Supabase PostgreSQL.
           </p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
+            href="/admin/about"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl btn-electric font-semibold text-xs"
+          >
+            <Info className="w-4 h-4" />
+            <span>Edit About Me</span>
+          </Link>
+          <Link
             href="/admin/projects"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-primary-foreground font-semibold text-xs hover:bg-primary-hover shadow-sm transition-all"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-black/50 text-white font-semibold text-xs hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-colors"
           >
             <Plus className="w-4 h-4" />
-            <span>Manage Projects</span>
+            <span>Projects</span>
           </Link>
           <Link
             href="/admin/profile"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border bg-card text-foreground font-semibold text-xs hover:bg-muted-background transition-colors"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-black/50 text-white font-semibold text-xs hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-colors"
           >
-            <User className="w-4 h-4 text-primary" />
-            <span>Edit Profile</span>
+            <User className="w-4 h-4 text-[#00E5FF]" />
+            <span>Profile</span>
           </Link>
         </div>
       </div>
+
+      {/* Website Branding & Edit Logo Control (Home Tab) */}
+      <LogoEditorCard />
 
       {statsRes.status === "error" && (
         <AdminErrorState
@@ -143,7 +156,7 @@ export default async function AdminDashboardPage() {
             <Link
               key={card.title}
               href={card.href}
-              className="p-5 rounded-2xl border border-border bg-card/60 backdrop-blur-md hover:border-primary/40 hover:bg-card hover:-translate-y-0.5 transition-all space-y-3 group"
+              className="p-5 rounded-2xl elevated-card hover:-translate-y-0.5 space-y-3 group"
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-xs font-medium text-muted truncate">{card.title}</span>
@@ -166,7 +179,7 @@ export default async function AdminDashboardPage() {
 
       {/* Main Grid: Recent Projects & Messages */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-        <div className="lg:col-span-2 rounded-2xl border border-border bg-card/60 backdrop-blur-md p-6 space-y-5">
+        <div className="lg:col-span-2 rounded-2xl elevated-card p-6 space-y-5">
           <div className="flex items-center justify-between border-b border-border pb-4">
             <div>
               <h3 className="font-bold text-base text-foreground">Recent Projects</h3>
@@ -174,7 +187,7 @@ export default async function AdminDashboardPage() {
             </div>
             <Link
               href="/admin/projects"
-              className="text-xs font-semibold text-primary hover:underline flex items-center gap-1"
+              className="text-xs font-semibold text-[#00E5FF] hover:underline flex items-center gap-1"
             >
               <span>View All</span>
               <ArrowUpRight className="w-3.5 h-3.5" />
@@ -198,7 +211,7 @@ export default async function AdminDashboardPage() {
                       <span
                         className={`px-2 py-0.5 text-[10px] font-semibold rounded-full border ${
                           project.status === "published"
-                            ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/30"
+                            ? "bg-[#00E5FF]/10 text-[#00E5FF] border-[#00E5FF]/30"
                             : "bg-amber-500/10 text-amber-500 border-amber-500/30"
                         }`}
                       >
@@ -241,41 +254,41 @@ export default async function AdminDashboardPage() {
 
         {/* Right column */}
         <div className="space-y-6">
-          <div className="rounded-2xl border border-border bg-card/60 backdrop-blur-md p-6 space-y-4">
+          <div className="rounded-2xl elevated-card p-6 space-y-4">
             <h3 className="font-bold text-base text-foreground">Quick Shortcuts</h3>
             <div className="grid grid-cols-2 gap-2.5">
               <Link
-                href="/admin/projects"
-                className="p-3 rounded-xl border border-border bg-card hover:bg-muted-background transition-colors text-center space-y-1.5"
+                href="/admin/about"
+                className="p-3 rounded-xl border border-border bg-background-alt hover:border-[#00E5FF]/50 transition-colors text-center space-y-1.5"
               >
-                <FolderGit2 className="w-4 h-4 text-sky-400 mx-auto" />
+                <Info className="w-4 h-4 text-[#00E5FF] mx-auto" />
+                <span className="text-xs font-semibold block text-foreground">About Me</span>
+              </Link>
+              <Link
+                href="/admin/projects"
+                className="p-3 rounded-xl border border-border bg-background-alt hover:border-[#00E5FF]/50 transition-colors text-center space-y-1.5"
+              >
+                <FolderGit2 className="w-4 h-4 text-[#0066FF] mx-auto" />
                 <span className="text-xs font-semibold block text-foreground">Projects CMS</span>
               </Link>
               <Link
                 href="/admin/resume"
-                className="p-3 rounded-xl border border-border bg-card hover:bg-muted-background transition-colors text-center space-y-1.5"
+                className="p-3 rounded-xl border border-border bg-background-alt hover:border-[#00E5FF]/50 transition-colors text-center space-y-1.5"
               >
-                <FileText className="w-4 h-4 text-emerald-400 mx-auto" />
+                <FileText className="w-4 h-4 text-[#00E5FF] mx-auto" />
                 <span className="text-xs font-semibold block text-foreground">Update Resume</span>
               </Link>
               <Link
-                href="/admin/messages"
-                className="p-3 rounded-xl border border-border bg-card hover:bg-muted-background transition-colors text-center space-y-1.5"
-              >
-                <Mail className="w-4 h-4 text-amber-400 mx-auto" />
-                <span className="text-xs font-semibold block text-foreground">Inquiries</span>
-              </Link>
-              <Link
                 href="/admin/website-settings"
-                className="p-3 rounded-xl border border-border bg-card hover:bg-muted-background transition-colors text-center space-y-1.5"
+                className="p-3 rounded-xl border border-border bg-background-alt hover:border-[#00E5FF]/50 transition-colors text-center space-y-1.5"
               >
-                <Settings className="w-4 h-4 text-cyan-400 mx-auto" />
+                <Settings className="w-4 h-4 text-[#0066FF] mx-auto" />
                 <span className="text-xs font-semibold block text-foreground">Site Settings</span>
               </Link>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-border bg-card/60 backdrop-blur-md p-6 space-y-4">
+          <div className="rounded-2xl elevated-card p-6 space-y-4">
             <div className="flex items-center justify-between border-b border-border pb-3">
               <h3 className="font-bold text-sm text-foreground">Recent Inquiries</h3>
               <Link href="/admin/messages" className="text-xs font-semibold text-primary hover:underline">

@@ -97,7 +97,7 @@ export function EducationManager({ initialEducation }: { initialEducation: Educa
             >
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                  <span className="px-2.5 py-0.5 text-xs font-semibold rounded-full bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/25">
                     {edu.current_status}
                   </span>
                   {!edu.is_visible && (

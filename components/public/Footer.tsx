@@ -3,6 +3,7 @@ import Link from "next/link";
 import { RTLogo } from "@/components/ui/RTLogo";
 import { SocialLink } from "@/lib/db/types";
 import { Reveal } from "@/components/motion/Reveal";
+import { BRAND_NAME } from "@/lib/branding";
 import {
   Github,
   Linkedin,
@@ -41,8 +42,11 @@ export function Footer({
   };
 
   return (
-    <footer className="border-t border-border bg-card/40 backdrop-blur-md pt-16 pb-12 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+    <footer className="relative border-t border-border bg-background-alt/90 backdrop-blur-xl pt-16 pb-12 overflow-hidden transition-colors">
+      {/* Subtle cyan hairline highlight */}
+      <div aria-hidden="true" className="absolute top-0 inset-x-0 h-px cyan-accent-line" />
+
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <Reveal>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-border">
             {/* Col 1: Brand & Philosophy */}
@@ -51,7 +55,7 @@ export function Footer({
               <p className="text-sm text-muted max-w-md leading-relaxed">
                 {brandStatement}
               </p>
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-xs font-medium text-emerald-600 dark:text-emerald-400">
+              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#00E5FF]/10 border border-[#00E5FF]/25 text-xs font-medium text-[#00E5FF]">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 <span>{tagline}</span>
               </div>
@@ -59,7 +63,7 @@ export function Footer({
 
             {/* Col 2: Navigation Links */}
             <div className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted font-mono">
                 Explore
               </h4>
               <ul className="space-y-2 text-sm">
@@ -75,7 +79,7 @@ export function Footer({
                   <li key={item.href}>
                     <Link
                       href={item.href}
-                      className="text-foreground/75 hover:text-primary transition-colors animated-underline inline-block"
+                      className="text-foreground/75 hover:text-[#00E5FF] transition-colors animated-underline inline-block"
                     >
                       {item.label}
                     </Link>
@@ -86,18 +90,18 @@ export function Footer({
 
             {/* Col 3: Location & Connect */}
             <div className="space-y-3">
-              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted">
+              <h4 className="text-xs font-semibold uppercase tracking-wider text-muted font-mono">
                 Connect
               </h4>
-              <div className="flex items-center gap-2 text-sm text-foreground/80">
-                <MapPin className="w-4 h-4 text-primary shrink-0" />
+              <div className="flex items-center gap-2 text-sm text-foreground/85">
+                <MapPin className="w-4 h-4 text-[#0066FF] shrink-0" />
                 <span>{location}</span>
               </div>
-              <div className="flex items-center gap-2 text-sm text-foreground/80">
-                <Mail className="w-4 h-4 text-emerald-500 shrink-0" />
+              <div className="flex items-center gap-2 text-sm text-foreground/85">
+                <Mail className="w-4 h-4 text-[#00E5FF] shrink-0" />
                 <a
                   href={`mailto:${email}`}
-                  className="hover:text-primary transition-colors animated-underline"
+                  className="hover:text-[#00E5FF] transition-colors animated-underline break-all"
                 >
                   {email}
                 </a>
@@ -111,7 +115,7 @@ export function Footer({
                     href={link.url}
                     target={link.url.startsWith("mailto:") ? undefined : "_blank"}
                     rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                    className="p-2.5 rounded-xl border border-border bg-card hover:bg-muted-background hover:text-primary hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 text-muted"
+                    className="p-2.5 rounded-xl border border-border bg-card hover:text-[#00E5FF] hover:border-[#00E5FF]/50 hover:-translate-y-0.5 hover:shadow-[0_0_20px_-8px_rgba(0,229,255,0.5)] transition-all duration-200 text-muted"
                     aria-label={link.platform}
                     title={link.platform}
                   >
@@ -124,9 +128,9 @@ export function Footer({
 
           {/* Bottom bar */}
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
-            <p>© {new Date().getFullYear()} R.N. Thirukailash. All rights reserved.</p>
+            <p>© {new Date().getFullYear()} {BRAND_NAME} All rights reserved.</p>
             <div className="flex items-center gap-2 font-mono">
-              <Code2 className="w-3.5 h-3.5 text-primary" />
+              <Code2 className="w-3.5 h-3.5 text-[#00E5FF]" />
               <span>Next.js App Router • Supabase</span>
             </div>
           </div>

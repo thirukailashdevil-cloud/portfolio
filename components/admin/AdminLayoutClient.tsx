@@ -35,7 +35,9 @@ export function AdminLayoutClient({
     const clean = pathname.replace(/^\/admin/, "");
     switch (clean) {
       case "/dashboard":
-        return { title: "Dashboard Overview", subtitle: "Live Supabase Portfolio Telemetry" };
+        return { title: "Home & Branding Overview", subtitle: "Live Supabase Telemetry & Logo Control" };
+      case "/about":
+        return { title: "About Me Management", subtitle: "Biography, strengths, highlights, visibility & live preview" };
       case "/profile":
         return { title: "Profile Management", subtitle: "Personal brand, bio, and credentials" };
       case "/projects":
@@ -59,7 +61,7 @@ export function AdminLayoutClient({
       case "/activity-logs":
         return { title: "Admin Activity Audit Logs", subtitle: "Track administrative operations" };
       default:
-        return { title: "Admin CMS Control", subtitle: "Thirukailash Portfolio Administration" };
+        return { title: "Admin CMS Control", subtitle: "Thirukailash.R.N. Administration" };
     }
   };
 

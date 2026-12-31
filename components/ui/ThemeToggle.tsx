@@ -34,7 +34,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
       whileHover={{ scale: 1.05 }}
       whileTap={{ scale: 0.94 }}
       onClick={() => setTheme(isDark ? "light" : "dark")}
-      className={`relative w-9 h-9 flex items-center justify-center rounded-xl border border-border bg-card/60 backdrop-blur-md text-foreground hover:bg-muted-background transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500 overflow-hidden ${className}`}
+      className={`relative w-9 h-9 flex items-center justify-center rounded-xl border border-border bg-card/80 backdrop-blur-md text-foreground hover:border-[#00E5FF]/50 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] overflow-hidden ${className}`}
       aria-label="Toggle theme"
       title={isDark ? "Switch to light mode" : "Switch to dark mode"}
     >
@@ -47,7 +47,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
             exit={{ rotate: 45, scale: 0.7, opacity: 0 }}
             transition={{ duration: 0.18, ease: MOTION_EASE.snappy }}
           >
-            <Sun className="w-4 h-4 text-amber-400" />
+            <Sun className="w-4 h-4 text-[#00E5FF]" />
           </motion.span>
         ) : (
           <motion.span
@@ -57,7 +57,7 @@ export function ThemeToggle({ className = "" }: { className?: string }) {
             exit={{ rotate: -45, scale: 0.7, opacity: 0 }}
             transition={{ duration: 0.18, ease: MOTION_EASE.snappy }}
           >
-            <Moon className="w-4 h-4 text-sky-500" />
+            <Moon className="w-4 h-4 text-[#0066FF]" />
           </motion.span>
         )}
       </AnimatePresence>

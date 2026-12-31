@@ -3,6 +3,7 @@ export type StorageBucket = (typeof STORAGE_BUCKETS)[number];
 
 export const STORAGE_FOLDERS = [
   "avatars",
+  "branding",
   "projects",
   "achievements",
   "certificates",
@@ -11,17 +12,21 @@ export const STORAGE_FOLDERS = [
 export type StorageFolder = (typeof STORAGE_FOLDERS)[number];
 
 export const MAX_UPLOAD_SIZE_BYTES = 10 * 1024 * 1024; // 10 MB
+export const MAX_LOGO_SIZE_BYTES = 2 * 1024 * 1024; // 2 MB raster logo
+export const MAX_SVG_LOGO_SIZE_BYTES = 512 * 1024; // 512 KB sanitized SVG logo
 
 export const ALLOWED_MIME_EXTENSIONS: Record<string, string[]> = {
   "image/jpeg": ["jpg", "jpeg"],
   "image/png": ["png"],
   "image/webp": ["webp"],
   "image/gif": ["gif"],
+  "image/svg+xml": ["svg"],
   "application/pdf": ["pdf"],
 };
 
 export const FOLDER_ALLOWED_MIMES: Record<StorageFolder, string[]> = {
   avatars: ["image/jpeg", "image/png", "image/webp"],
+  branding: ["image/png", "image/jpeg", "image/webp", "image/svg+xml"],
   projects: ["image/jpeg", "image/png", "image/webp", "image/gif"],
   achievements: ["image/jpeg", "image/png", "image/webp"],
   certificates: ["image/jpeg", "image/png", "image/webp", "application/pdf"],
@@ -49,7 +54,11 @@ export function sanitizeStoragePath(path: string | null | undefined): string | n
   return trimmed;
 }
 
-export function buildSafeStoragePath(folder: StorageFolder, fileName: string, contentType: string): { path: string } | { error: string } {
+export function buildSafeStoragePath(
+  folder: StorageFolder,
+  fileName: string,
+  contentType: string
+): { path: string } | { error: string } {
   const allowedExts = ALLOWED_MIME_EXTENSIONS[contentType];
   if (!allowedExts) {
     return { error: `Unsupported file type: ${contentType}` };
@@ -105,8 +114,12 @@ export async function uploadFileWithProgress(params: {
   if (file.size <= 0) {
     return { success: false, error: "Selected file is empty." };
   }
-  if (file.size > MAX_UPLOAD_SIZE_BYTES) {
-    return { success: false, error: "File exceeds the 10 MB size limit." };
+  const maxAllowed = folder === "branding" ? MAX_LOGO_SIZE_BYTES : MAX_UPLOAD_SIZE_BYTES;
+  if (file.size > maxAllowed) {
+    return {
+      success: false,
+      error: `File exceeds the ${Math.round(maxAllowed / (1024 * 1024))} MB size limit.`,
+    };
   }
   if (!FOLDER_ALLOWED_MIMES[folder].includes(file.type)) {
     return {
@@ -195,6 +208,63 @@ export async function uploadFileWithProgress(params: {
 
     xhr.send(file);
   });
+}
+
+/**
+ * Routes SVG logos through the server sanitizer endpoint (/api/storage/upload-logo)
+ * and raster logos (PNG/JPG/WebP) through signed direct uploads.
+ */
+export async function uploadLogoFile(params: {
+  file: File;
+  onProgress?: (percent: number) => void;
+}): Promise<{ success: true; data: SignedUploadResult } | { success: false; error: string }> {
+  const { file, onProgress } = params;
+  const isSvg =
+    file.type === "image/svg+xml" || file.name.toLowerCase().endsWith(".svg");
+
+  if (!isSvg) {
+    return uploadFileWithProgress({
+      file,
+      bucket: "portfolio-public",
+      folder: "branding",
+      onProgress,
+    });
+  }
+
+  if (file.size <= 0) return { success: false, error: "Selected SVG file is empty." };
+  if (file.size > MAX_SVG_LOGO_SIZE_BYTES) {
+    return { success: false, error: "SVG logo exceeds the 512 KB size limit." };
+  }
+
+  onProgress?.(20);
+  const formData = new FormData();
+  formData.append("file", file);
+
+  const res = await fetch("/api/storage/upload-logo", {
+    method: "POST",
+    body: formData,
+  });
+  const body = (await res.json().catch(() => null)) as
+    | { path?: string; publicUrl?: string; error?: string }
+    | null;
+
+  if (!res.ok || !body?.publicUrl || !body.path) {
+    return {
+      success: false,
+      error: body?.error || `Failed to upload SVG logo (HTTP ${res.status}).`,
+    };
+  }
+
+  onProgress?.(100);
+  return {
+    success: true,
+    data: {
+      bucket: "portfolio-public",
+      path: body.path,
+      publicUrl: body.publicUrl,
+      privateRef: null,
+    },
+  };
 }
 
 export async function deleteStorageObject(

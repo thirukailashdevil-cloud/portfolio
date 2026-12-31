@@ -109,7 +109,7 @@ export function MessagesManager({ initialMessages }: { initialMessages: ContactM
               <div
                 key={msg.id}
                 className={`p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 hover:bg-muted-background/40 transition-colors ${
-                  msg.status === "unread" ? "bg-sky-500/5" : ""
+                  msg.status === "unread" ? "bg-[#0066FF]/10" : ""
                 }`}
               >
                 <div
@@ -125,7 +125,7 @@ export function MessagesManager({ initialMessages }: { initialMessages: ContactM
                         msg.status === "unread"
                           ? "bg-rose-500/10 text-rose-500 border-rose-500/30"
                           : msg.status === "replied"
-                          ? "bg-emerald-500/10 text-emerald-500 border-emerald-500/30"
+                          ? "bg-[#00E5FF]/10 text-[#00E5FF] border-[#00E5FF]/30"
                           : "bg-muted-background text-muted border-border"
                       }`}
                     >
@@ -163,7 +163,7 @@ export function MessagesManager({ initialMessages }: { initialMessages: ContactM
                   <button
                     type="button"
                     onClick={() => handleStatusChange(msg.id, "replied")}
-                    className="p-1.5 rounded-lg border border-border text-muted hover:text-emerald-400"
+                    className="p-1.5 rounded-lg border border-border text-muted hover:text-[#00E5FF]"
                     title="Mark as Replied"
                   >
                     <Reply className="w-3.5 h-3.5" />
@@ -240,7 +240,7 @@ export function MessagesManager({ initialMessages }: { initialMessages: ContactM
                 <button
                   type="button"
                   onClick={() => handleStatusChange(activeMessage.id, "replied")}
-                  className="px-3 py-1.5 rounded-xl border border-border text-xs font-semibold text-emerald-500 hover:bg-emerald-500/10"
+                  className="px-3 py-1.5 rounded-xl border border-border text-xs font-semibold text-[#00E5FF] hover:bg-[#00E5FF]/10"
                 >
                   Mark Replied
                 </button>

@@ -16,7 +16,7 @@ export default function Icon() {
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
-          background: "linear-gradient(135deg, #0ea5e9 0%, #10b981 100%)",
+          background: "linear-gradient(135deg, #0066FF 0%, #00E5FF 100%)",
           borderRadius: 8,
           padding: 2,
         }}
@@ -28,15 +28,15 @@ export default function Icon() {
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
-            background: "#090d16",
+            background: "#000000",
             borderRadius: 6,
-            fontSize: 15,
+            fontSize: 14,
             fontWeight: 900,
             fontFamily: "monospace",
           }}
         >
-          <span style={{ color: "#38bdf8" }}>R</span>
-          <span style={{ color: "#34d399", marginLeft: -1 }}>T</span>
+          <span style={{ color: "#FFFFFF" }}>R</span>
+          <span style={{ color: "#00E5FF", marginLeft: -1 }}>T</span>
         </div>
       </div>
     ),

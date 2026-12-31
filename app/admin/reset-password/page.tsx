@@ -37,25 +37,25 @@ export default function AdminResetPasswordPage() {
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background relative overflow-hidden">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-emerald-500/10 blur-[120px] rounded-full pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center p-4 bg-black relative overflow-hidden ambient-canvas">
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[360px] bg-[#0066FF]/15 blur-[130px] rounded-full pointer-events-none" />
 
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: MOTION_EASE.out }}
-        className="w-full max-w-md rounded-3xl border border-border bg-card/85 backdrop-blur-xl p-8 sm:p-10 shadow-2xl relative z-10 space-y-6"
+        className="w-full max-w-md rounded-3xl border border-white/10 bg-[#0D1117]/95 backdrop-blur-xl p-8 sm:p-10 shadow-[0_32px_90px_-24px_rgba(0,102,255,0.4)] relative z-10 space-y-6"
       >
         <div className="text-center space-y-3">
           <div className="flex justify-center">
-            <RTLogo size="lg" href="" />
+            <RTLogo size="lg" href="" showWordmark={false} />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-foreground tracking-tight">
+            <h1 className="text-2xl font-black text-white tracking-tight">
               Set New Password
             </h1>
-            <p className="text-xs text-muted font-mono mt-1">
-              Choose a strong password (minimum 8 characters)
+            <p className="text-xs text-[#8B949E] font-mono mt-1">
+              Thirukailash.R.N. • Minimum 8 characters
             </p>
           </div>
         </div>
@@ -77,7 +77,7 @@ export default function AdminResetPasswordPage() {
                 minLength={8}
                 autoComplete="new-password"
                 placeholder="At least 8 characters"
-                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+                className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
               />
               <button
                 type="button"
@@ -104,7 +104,7 @@ export default function AdminResetPasswordPage() {
                 minLength={8}
                 autoComplete="new-password"
                 placeholder="Repeat password"
-                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+                className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
               />
             </div>
           </div>
@@ -112,7 +112,7 @@ export default function AdminResetPasswordPage() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:bg-primary-hover shadow-lg transition-all disabled:opacity-50"
+            className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl btn-electric font-bold text-xs disabled:opacity-50"
           >
             {loading ? <Loader2 className="w-4 h-4 animate-spin" /> : <KeyRound className="w-4 h-4" />}
             <span>Update Password</span>

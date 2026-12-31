@@ -8,15 +8,15 @@ import { MOTION_EASE } from "@/lib/motion";
 export function ScrollProgressBar() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, {
-    stiffness: 200,
-    damping: 30,
+    stiffness: 220,
+    damping: 32,
     restDelta: 0.001,
   });
 
   return (
     <motion.div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left bg-gradient-to-r from-sky-500 via-cyan-400 to-emerald-400 pointer-events-none"
+      className="fixed top-0 left-0 right-0 h-[2px] z-[60] origin-left bg-gradient-to-r from-[#0066FF] via-[#00E5FF] to-[#0066FF] pointer-events-none shadow-[0_0_12px_rgba(0,229,255,0.6)]"
       style={{ scaleX }}
     />
   );
@@ -46,7 +46,7 @@ export function BackToTop() {
           whileTap={{ scale: 0.94 }}
           aria-label="Back to top"
           title="Back to top"
-          className="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-2xl border border-border bg-card/85 backdrop-blur-xl text-foreground shadow-lg hover:border-primary/50 hover:text-primary flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-sky-500"
+          className="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-2xl border border-white/10 bg-[#0D1117]/90 backdrop-blur-xl text-white shadow-[0_12px_32px_-12px_rgba(0,102,255,0.5)] hover:border-[#00E5FF]/60 hover:text-[#00E5FF] flex items-center justify-center transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]"
         >
           <ArrowUp className="w-4 h-4" />
         </motion.button>

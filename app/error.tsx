@@ -23,9 +23,9 @@ export default function GlobalError({
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.35, ease: MOTION_EASE.out }}
-        className="max-w-md w-full text-center space-y-6 rounded-3xl border border-rose-500/30 bg-card/80 backdrop-blur-xl p-10 shadow-xl"
+        className="max-w-md w-full text-center space-y-6 rounded-3xl border border-rose-500/35 bg-card p-10 shadow-2xl"
       >
-        <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center text-rose-500">
+        <div className="w-14 h-14 mx-auto rounded-2xl bg-rose-500/10 border border-rose-500/25 flex items-center justify-center text-rose-400">
           <AlertTriangle className="w-7 h-7" />
         </div>
         <div className="space-y-2">
@@ -40,14 +40,14 @@ export default function GlobalError({
           <button
             type="button"
             onClick={() => reset()}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-primary-foreground text-xs font-bold hover:bg-primary-hover transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl btn-electric text-xs font-bold"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Try Again</span>
           </button>
           <Link
             href="/"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:bg-muted-background transition-colors"
+            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-background-alt text-xs font-semibold text-foreground hover:border-[#00E5FF]/50 transition-colors"
           >
             <Home className="w-3.5 h-3.5" />
             <span>Home</span>

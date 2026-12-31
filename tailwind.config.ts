@@ -11,31 +11,48 @@ const config: Config = {
     extend: {
       colors: {
         background: "var(--background)",
+        "background-alt": "var(--background-alt)",
         foreground: "var(--foreground)",
         border: "var(--border)",
+        "border-glow": "var(--border-glow)",
         card: "var(--card)",
         "card-foreground": "var(--card-foreground)",
+        muted: "var(--muted)",
+        "muted-background": "var(--muted-background)",
         primary: {
-          DEFAULT: "#0ea5e9", // Sky / Cyan
-          hover: "#0284c7",
-          50: "#f0f9ff",
-          100: "#e0f2fe",
-          500: "#0ea5e9",
-          600: "#0284c7",
-          700: "#0369a1",
+          DEFAULT: "#0066FF", // Electric Blue primary actions
+          hover: "#0052CC",
+          glow: "rgba(0, 102, 255, 0.35)",
+          50: "#EBF3FF",
+          100: "#D6E7FF",
+          400: "#3385FF",
+          500: "#0066FF",
+          600: "#0052CC",
+          700: "#003D99",
         },
         accent: {
-          DEFAULT: "#10b981", // Emerald accent for discipline & karate grit
-          hover: "#059669",
+          DEFAULT: "#00E5FF", // Neon Cyan accents
+          hover: "#00C8E0",
+          glow: "rgba(0, 229, 255, 0.25)",
+        },
+        brand: {
+          black: "#000000",
+          alt: "#05070A",
+          card: "#0D1117",
+          blue: "#0066FF",
+          cyan: "#00E5FF",
+          white: "#FFFFFF",
+          muted: "#8B949E",
         },
         surface: {
-          50: "#f8fafc",
-          100: "#f1f5f9",
-          200: "#e2e8f0",
-          800: "#1e293b",
-          900: "#0f172a",
-          950: "#090d16",
-        }
+          50: "#F6F8FA",
+          100: "#EEF2F6",
+          200: "#D0D7DE",
+          800: "#161B22",
+          900: "#0D1117",
+          950: "#05070A",
+          black: "#000000",
+        },
       },
       fontFamily: {
         sans: ["var(--font-sans)", "system-ui", "sans-serif"],

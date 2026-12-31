@@ -89,8 +89,8 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
             />
           ) : (
             <div className="text-center font-mono font-black text-2xl tracking-tighter">
-              <span className="text-sky-400">R</span>
-              <span className="text-emerald-400">T</span>
+              <span className="text-white">R</span>
+              <span className="text-[#00E5FF]">T</span>
             </div>
           )}
         </div>
@@ -143,7 +143,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
               onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
               required
               maxLength={120}
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
             />
           </div>
 
@@ -154,7 +154,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
               value={profile.title}
               onChange={(e) => setProfile({ ...profile, title: e.target.value })}
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
             />
           </div>
 
@@ -165,7 +165,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
               value={profile.location}
               onChange={(e) => setProfile({ ...profile, location: e.target.value })}
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
             />
           </div>
 
@@ -176,7 +176,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
               value={profile.email}
               onChange={(e) => setProfile({ ...profile, email: e.target.value })}
               required
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
             />
           </div>
 
@@ -188,7 +188,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
               onChange={(e) => setProfile({ ...profile, brand_statement: e.target.value })}
               required
               placeholder="e.g. Discipline Beyond Code"
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
             />
           </div>
 
@@ -200,7 +200,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
               onChange={(e) => setProfile({ ...profile, hero_badge: e.target.value })}
               required
               placeholder="e.g. Available for Opportunities"
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
             />
           </div>
 
@@ -214,7 +214,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
                   availability_status: e.target.value as Profile["availability_status"],
                 })
               }
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
             >
               <option value="available">Available</option>
               <option value="open">Open to Discussions</option>
@@ -230,7 +230,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
             value={profile.short_intro}
             onChange={(e) => setProfile({ ...profile, short_intro: e.target.value })}
             required
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
           />
         </div>
 
@@ -241,7 +241,7 @@ export function ProfileEditor({ initialProfile }: { initialProfile: Profile }) {
             value={profile.bio}
             onChange={(e) => setProfile({ ...profile, bio: e.target.value })}
             required
-            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground"
+            className="w-full px-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground"
           />
         </div>
       </div>

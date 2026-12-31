@@ -25,8 +25,8 @@ export function AnimatedFeedback({
           transition={{ duration: 0.22, ease: MOTION_EASE.snappy }}
           className={`p-4 rounded-xl text-xs flex items-center justify-between gap-3 border ${
             feedback.type === "success"
-              ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-600 dark:text-emerald-400"
-              : "bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-400"
+              ? "bg-[#00E5FF]/10 border-[#00E5FF]/35 text-[#00E5FF]"
+              : "bg-rose-500/10 border-rose-500/35 text-rose-400"
           }`}
         >
           <div className="flex items-center gap-2.5">
@@ -76,7 +76,7 @@ export function UploadProgressBar({
           </div>
           <div className="h-1.5 w-full rounded-full bg-muted-background overflow-hidden">
             <motion.div
-              className="h-full rounded-full bg-gradient-to-r from-sky-500 to-emerald-400"
+              className="h-full rounded-full bg-gradient-to-r from-[#0066FF] to-[#00E5FF]"
               initial={{ width: 0 }}
               animate={{ width: `${progress}%` }}
               transition={{ duration: 0.18, ease: "easeOut" }}
@@ -119,7 +119,7 @@ export function AnimatedModal({
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
           onClick={onClose}
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md overflow-y-auto"
+          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/85 backdrop-blur-md overflow-y-auto"
           role="dialog"
           aria-modal="true"
           aria-label={title}
@@ -130,7 +130,7 @@ export function AnimatedModal({
             exit={{ opacity: 0, scale: 0.96, y: 12 }}
             transition={{ duration: 0.24, ease: MOTION_EASE.out }}
             onClick={(e) => e.stopPropagation()}
-            className={`relative w-full ${maxWidthClass} rounded-3xl border border-border bg-card p-6 sm:p-8 shadow-2xl my-8 max-h-[90vh] overflow-y-auto`}
+            className={`relative w-full ${maxWidthClass} rounded-3xl border border-white/15 bg-[#0D1117] p-6 sm:p-8 shadow-[0_32px_90px_-24px_rgba(0,102,255,0.45)] my-8 max-h-[90vh] overflow-y-auto`}
           >
             <button
               type="button"

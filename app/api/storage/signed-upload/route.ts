@@ -45,9 +45,22 @@ export async function POST(request: NextRequest) {
   if (typeof contentType !== "string" || !contentType.trim()) {
     return NextResponse.json({ error: "Valid MIME type is required." }, { status: 400 });
   }
-  if (typeof fileSize !== "number" || fileSize <= 0 || fileSize > MAX_UPLOAD_SIZE_BYTES) {
+  // SVG files MUST go through /api/storage/upload-logo for server-side sanitization
+  if (contentType.trim().toLowerCase() === "image/svg+xml") {
     return NextResponse.json(
-      { error: "File size must be between 1 byte and 10 MB." },
+      { error: "SVG uploads must use the sanitized /api/storage/upload-logo endpoint." },
+      { status: 400 }
+    );
+  }
+  const maxBytes = folder === "branding" ? 2 * 1024 * 1024 : MAX_UPLOAD_SIZE_BYTES;
+  if (typeof fileSize !== "number" || fileSize <= 0 || fileSize > maxBytes) {
+    return NextResponse.json(
+      {
+        error:
+          folder === "branding"
+            ? "Logo file size must be between 1 byte and 2 MB."
+            : "File size must be between 1 byte and 10 MB.",
+      },
       { status: 400 }
     );
   }

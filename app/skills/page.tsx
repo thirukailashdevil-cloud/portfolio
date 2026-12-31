@@ -28,7 +28,7 @@ export default async function SkillsPage() {
         {/* Header */}
         <Reveal className="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
           <div className="space-y-4 max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 text-xs font-semibold">
+            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#00E5FF]/10 border border-[#00E5FF]/25 text-[#00E5FF] text-xs font-semibold">
               <Code2 className="w-3.5 h-3.5" />
               <span>Technical Capabilities</span>
             </div>
@@ -41,14 +41,14 @@ export default async function SkillsPage() {
           </div>
 
           <div className="flex items-center gap-4 shrink-0">
-            <div className="px-5 py-3 rounded-2xl border border-border bg-card/60 backdrop-blur-md text-center">
-              <span className="text-2xl font-black text-primary block">
+            <div className="px-5 py-3 rounded-2xl elevated-card text-center">
+              <span className="text-2xl font-black text-[#0066FF] block">
                 <CountUpStat value={skills.length} />
               </span>
               <span className="text-[11px] font-mono text-muted">Skills</span>
             </div>
-            <div className="px-5 py-3 rounded-2xl border border-border bg-card/60 backdrop-blur-md text-center">
-              <span className="text-2xl font-black text-emerald-500 block">
+            <div className="px-5 py-3 rounded-2xl elevated-card text-center">
+              <span className="text-2xl font-black text-[#00E5FF] block">
                 <CountUpStat value={skillsByCategory.length} />
               </span>
               <span className="text-[11px] font-mono text-muted">Domains</span>
@@ -62,7 +62,7 @@ export default async function SkillsPage() {
             {skillsByCategory.map((category) => (
               <section key={category.id} className="space-y-5">
                 <Reveal className="flex items-center gap-3 border-b border-border pb-3">
-                  <div className="w-8 h-8 rounded-lg bg-sky-500/10 text-sky-400 flex items-center justify-center font-bold text-xs">
+                  <div className="w-8 h-8 rounded-lg bg-[#0066FF]/15 text-[#00E5FF] border border-[#0066FF]/30 flex items-center justify-center font-bold text-xs">
                     <Layers className="w-4 h-4" />
                   </div>
                   <div>
@@ -82,9 +82,9 @@ export default async function SkillsPage() {
                 >
                   {category.skills.map((skill) => (
                     <StaggerItem key={skill.id}>
-                      <div className="p-4 rounded-xl border border-border bg-card/60 backdrop-blur-md hover:border-primary/50 hover:bg-card hover:-translate-y-0.5 transition-all duration-200 flex items-center justify-between gap-3 group">
+                      <div className="p-4 rounded-xl elevated-card hover:-translate-y-0.5 flex items-center justify-between gap-3 group">
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-8 h-8 rounded-lg bg-muted-background flex items-center justify-center font-mono font-bold text-xs text-primary group-hover:bg-primary group-hover:text-primary-foreground transition-colors shrink-0">
+                          <div className="w-8 h-8 rounded-lg bg-background-alt border border-border flex items-center justify-center font-mono font-bold text-xs text-[#00E5FF] group-hover:bg-[#0066FF] group-hover:text-white group-hover:border-[#0066FF] transition-colors shrink-0">
                             <Sparkles className="w-4 h-4" />
                           </div>
                           <span className="text-sm font-semibold text-foreground truncate">
@@ -94,7 +94,7 @@ export default async function SkillsPage() {
 
                         {skill.is_featured && (
                           <span
-                            className="w-1.5 h-1.5 rounded-full bg-amber-400 shrink-0"
+                            className="w-1.5 h-1.5 rounded-full bg-[#00E5FF] shadow-[0_0_8px_#00E5FF] shrink-0"
                             title="Core featured skill"
                           />
                         )}

@@ -63,7 +63,7 @@ export function ResumeManager({ initialResumes }: { initialResumes: Resume[] }) 
       const newVersion = `${new Date().getFullYear()}.${resumes.length + 1}`;
 
       const dbRes = await upsertResumeAction({
-        title: `R.N. Thirukailash – Resume v${newVersion}`,
+        title: `Thirukailash.R.N. – Resume v${newVersion}`,
         file_url: uploadRes.data.publicUrl,
         file_size: fileSizeLabel,
         version: newVersion,
@@ -127,9 +127,9 @@ export function ResumeManager({ initialResumes }: { initialResumes: Resume[] }) 
 
       {/* Active Resume Card */}
       {activeResume && (
-        <div className="p-6 sm:p-8 rounded-3xl border border-emerald-500/40 bg-card/80 backdrop-blur-md space-y-4 shadow-lg">
+        <div className="p-6 sm:p-8 rounded-3xl border border-[#00E5FF]/35 bg-card space-y-4 shadow-[0_20px_60px_-28px_rgba(0,102,255,0.4)]">
           <div className="flex items-center justify-between gap-2">
-            <span className="px-3 py-1 rounded-full bg-emerald-500/10 text-emerald-500 border border-emerald-500/30 text-xs font-semibold flex items-center gap-1.5">
+            <span className="px-3 py-1 rounded-full bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/30 text-xs font-semibold flex items-center gap-1.5">
               <Check className="w-3.5 h-3.5" />
               <span>Active Public Resume</span>
             </span>
@@ -170,7 +170,7 @@ export function ResumeManager({ initialResumes }: { initialResumes: Resume[] }) 
 
       {/* Upload Dropzone */}
       <div className="p-8 rounded-3xl border-2 border-dashed border-border bg-card/40 text-center space-y-4">
-        <div className="w-12 h-12 rounded-2xl bg-sky-500/10 text-sky-400 flex items-center justify-center mx-auto">
+        <div className="w-12 h-12 rounded-2xl bg-[#0066FF]/15 text-[#00E5FF] border border-[#0066FF]/30 flex items-center justify-center mx-auto">
           <Upload className="w-6 h-6" />
         </div>
         <div>
@@ -237,7 +237,7 @@ export function ResumeManager({ initialResumes }: { initialResumes: Resume[] }) 
                       <td className="px-4 py-3 font-mono text-muted">{r.file_size || "PDF"}</td>
                       <td className="px-4 py-3">
                         {r.is_active ? (
-                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">
+                          <span className="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-[#00E5FF]/10 text-[#00E5FF] border border-[#00E5FF]/30">
                             ACTIVE
                           </span>
                         ) : (

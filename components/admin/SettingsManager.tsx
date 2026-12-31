@@ -92,6 +92,15 @@ export function SettingsManager({ initialSettings }: { initialSettings: Record<s
           >
             <h3 className="font-bold text-base text-foreground">Branding Configuration</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="space-y-1.5 sm:col-span-2">
+                <p className="text-[11px] font-mono text-muted">
+                  To upload, replace, or remove the website logo image, use the{" "}
+                  <a href="/admin/dashboard" className="text-[#00E5FF] hover:underline font-semibold">
+                    Edit Logo
+                  </a>{" "}
+                  control in the Admin Home tab.
+                </p>
+              </div>
               <div className="space-y-1.5">
                 <label className="text-xs font-semibold text-foreground">Site Name</label>
                 <input

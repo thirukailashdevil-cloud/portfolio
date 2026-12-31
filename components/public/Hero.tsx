@@ -6,6 +6,7 @@ import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Profile, SocialLink } from "@/lib/db/types";
 import { MOTION_EASE, MOTION_DURATION } from "@/lib/motion";
+import { BRAND_NAME } from "@/lib/branding";
 import {
   ArrowRight,
   ChevronDown,
@@ -26,17 +27,17 @@ interface HeroProps {
 }
 
 export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
-  const title = heroSettings?.title || profile.full_name;
+  const title = heroSettings?.title || BRAND_NAME;
   const eyebrow = heroSettings?.eyebrow || profile.brand_statement || "Discipline Beyond Code";
   const subtitle = heroSettings?.subtitle || profile.short_intro || profile.bio;
   const ctaProjects = heroSettings?.cta_projects_label || "View Projects";
   const ctaResume = heroSettings?.cta_resume_label || "Download Resume";
   const ctaContact = heroSettings?.cta_contact_label || "Get in Touch";
 
-  // Subtle GPU-composited ambient parallax (desktop/scroll)
+  // GPU-composited ambient parallax
   const { scrollY } = useScroll();
-  const glowY = useTransform(scrollY, [0, 600], [0, 80]);
-  const cardY = useTransform(scrollY, [0, 600], [0, 28]);
+  const glowY = useTransform(scrollY, [0, 600], [0, 90]);
+  const cardY = useTransform(scrollY, [0, 600], [0, 30]);
 
   const getSocialIcon = (platform: string) => {
     const p = platform.toLowerCase();
@@ -49,14 +50,20 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
 
   return (
     <section className="relative overflow-hidden pt-6 pb-20 sm:pb-28">
-      {/* Decorative gradient glow background */}
+      {/* Subtle architectural engineering grid backdrop */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 tech-grid [mask-image:radial-gradient(ellipse_80%_70%_at_50%_20%,#000_40%,transparent_100%)] pointer-events-none opacity-60"
+      />
+
+      {/* Ambient electric blue & cyan lighting */}
       <motion.div
         aria-hidden="true"
         style={{ y: glowY }}
-        initial={{ opacity: 0, scale: 0.9 }}
+        initial={{ opacity: 0, scale: 0.92 }}
         animate={{ opacity: 1, scale: 1 }}
-        transition={{ duration: 0.9, ease: MOTION_EASE.out }}
-        className="hidden sm:block absolute top-10 left-1/2 -translate-x-1/2 w-[680px] h-[380px] bg-gradient-to-tr from-sky-500/12 via-cyan-500/10 to-emerald-500/12 blur-[110px] pointer-events-none rounded-full"
+        transition={{ duration: 1.0, ease: MOTION_EASE.out }}
+        className="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-[780px] h-[420px] bg-gradient-to-tr from-[#0066FF]/20 via-[#00E5FF]/12 to-transparent blur-[120px] pointer-events-none rounded-full"
       />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
@@ -70,28 +77,27 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
               transition={{ duration: MOTION_DURATION.normal, delay: 0.05, ease: MOTION_EASE.out }}
               className="flex flex-wrap items-center justify-center lg:justify-start gap-3"
             >
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-xs font-semibold text-emerald-600 dark:text-emerald-400">
-                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+              <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00E5FF]/10 border border-[#00E5FF]/30 text-xs font-semibold text-[#00E5FF]">
+                <span className="w-2 h-2 rounded-full bg-[#00E5FF] animate-pulse shadow-[0_0_8px_#00E5FF]" />
                 <span>{profile.hero_badge || "Available for Opportunities"}</span>
               </div>
 
-              <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-card/70 border border-border text-xs font-mono text-muted">
-                <ShieldCheck className="w-3.5 h-3.5 text-sky-400" />
+              <div className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-card border border-border text-xs font-mono text-muted">
+                <ShieldCheck className="w-3.5 h-3.5 text-[#0066FF]" />
                 <span>{eyebrow}</span>
               </div>
             </motion.div>
 
             {/* Masked Main Headline */}
             <div className="space-y-3">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground overflow-hidden">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tight text-foreground overflow-hidden leading-[1.05]">
                 <motion.span
                   initial={{ y: "100%", opacity: 0 }}
                   animate={{ y: "0%", opacity: 1 }}
-                  transition={{ duration: 0.65, delay: 0.14, ease: MOTION_EASE.out }}
+                  transition={{ duration: 0.68, delay: 0.12, ease: MOTION_EASE.out }}
                   className="block"
                 >
-                  Hi, I'm{" "}
-                  <span className="bg-gradient-to-r from-sky-400 via-cyan-400 to-emerald-400 bg-clip-text text-transparent">
+                  <span className="bg-gradient-to-r from-white via-white to-[#00E5FF] dark:from-white dark:via-[#E6F4FF] dark:to-[#00E5FF] bg-clip-text text-transparent">
                     {title}
                   </span>
                 </motion.span>
@@ -100,8 +106,8 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: MOTION_DURATION.normal, delay: 0.28, ease: MOTION_EASE.out }}
-                className="text-lg sm:text-xl font-medium text-foreground/85 font-mono"
+                transition={{ duration: MOTION_DURATION.normal, delay: 0.26, ease: MOTION_EASE.out }}
+                className="text-lg sm:text-xl font-semibold text-[#00E5FF] font-mono tracking-tight"
               >
                 {heroSettings?.highlighted_phrase || profile.title}
               </motion.p>
@@ -111,7 +117,7 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: MOTION_DURATION.normal, delay: 0.36, ease: MOTION_EASE.out }}
+              transition={{ duration: MOTION_DURATION.normal, delay: 0.34, ease: MOTION_EASE.out }}
               className="text-base sm:text-lg text-muted max-w-2xl mx-auto lg:mx-0 leading-relaxed"
             >
               {subtitle}
@@ -121,18 +127,18 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: MOTION_DURATION.normal, delay: 0.44, ease: MOTION_EASE.out }}
-              className="flex flex-wrap items-center justify-center lg:justify-start gap-4 text-xs text-muted pt-1"
+              transition={{ duration: MOTION_DURATION.normal, delay: 0.42, ease: MOTION_EASE.out }}
+              className="flex flex-wrap items-center justify-center lg:justify-start gap-5 text-xs text-muted pt-1"
             >
               <div className="flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-primary" />
+                <MapPin className="w-4 h-4 text-[#0066FF]" />
                 <span>{profile.location}</span>
               </div>
               <div className="flex items-center gap-1.5">
-                <Mail className="w-4 h-4 text-emerald-500" />
+                <Mail className="w-4 h-4 text-[#00E5FF]" />
                 <a
                   href={`mailto:${profile.email}`}
-                  className="hover:text-primary transition-colors animated-underline"
+                  className="hover:text-[#00E5FF] transition-colors animated-underline"
                 >
                   {profile.email}
                 </a>
@@ -143,13 +149,13 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: MOTION_DURATION.normal, delay: 0.52, ease: MOTION_EASE.out }}
+              transition={{ duration: MOTION_DURATION.normal, delay: 0.5, ease: MOTION_EASE.out }}
               className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-4"
             >
               <Link
                 href="/projects"
                 prefetch={true}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-primary text-primary-foreground font-semibold text-sm hover:bg-primary-hover shadow-lg shadow-sky-500/20 transition-all duration-200 hover:-translate-y-0.5 active:translate-y-0 group"
+                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm btn-electric hover:-translate-y-0.5 active:translate-y-0 group"
               >
                 <span>{ctaProjects}</span>
                 <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -158,18 +164,18 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
               <Link
                 href="/resume"
                 prefetch={true}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-border bg-card/80 backdrop-blur-md text-foreground font-semibold text-sm hover:bg-muted-background hover:border-primary/40 transition-all duration-200 hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-border bg-card text-foreground font-semibold text-sm hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-all duration-200 hover:-translate-y-0.5"
               >
-                <Download className="w-4 h-4 text-primary" />
+                <Download className="w-4 h-4 text-[#00E5FF]" />
                 <span>{ctaResume}</span>
               </Link>
 
               <Link
                 href="/contact"
                 prefetch={true}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-border bg-card/40 text-foreground/80 font-semibold text-sm hover:text-foreground hover:bg-muted-background transition-all duration-200 hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-border bg-background-alt text-foreground/85 font-semibold text-sm hover:text-foreground hover:border-[#0066FF]/50 transition-all duration-200 hover:-translate-y-0.5"
               >
-                <Mail className="w-4 h-4 text-emerald-500" />
+                <Mail className="w-4 h-4 text-[#0066FF]" />
                 <span>{ctaContact}</span>
               </Link>
             </motion.div>
@@ -179,7 +185,7 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: MOTION_DURATION.normal, delay: 0.62 }}
+                transition={{ duration: MOTION_DURATION.normal, delay: 0.6 }}
                 className="flex items-center justify-center lg:justify-start gap-2 pt-3"
               >
                 <span className="text-xs font-mono text-muted mr-1">Connect:</span>
@@ -189,7 +195,7 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
                     href={link.url}
                     target={link.url.startsWith("mailto:") ? undefined : "_blank"}
                     rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                    className="p-2 rounded-lg border border-border bg-card/60 hover:bg-muted-background hover:text-primary hover:border-primary/40 hover:-translate-y-0.5 transition-all duration-200 text-muted"
+                    className="p-2 rounded-lg border border-border bg-card hover:text-[#00E5FF] hover:border-[#00E5FF]/50 hover:-translate-y-0.5 transition-all duration-200 text-muted"
                     aria-label={link.platform}
                     title={link.platform}
                   >
@@ -200,20 +206,20 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
             )}
           </div>
 
-          {/* Right Column: Masked Portrait / Monogram Showcase */}
+          {/* Right Column: Masked Portrait Showcase with Electric Blue / Cyan Frame */}
           <motion.div
             style={{ y: cardY }}
             initial={{ opacity: 0, scale: 0.94, clipPath: "inset(10% 0% 0% 0% round 28px)" }}
             animate={{ opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0% round 28px)" }}
-            transition={{ duration: 0.82, delay: 0.22, ease: MOTION_EASE.out }}
+            transition={{ duration: 0.82, delay: 0.2, ease: MOTION_EASE.out }}
             className="relative shrink-0 w-64 sm:w-80 lg:w-96 flex flex-col items-center"
           >
-            <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl p-1.5 bg-gradient-to-tr from-sky-500 via-cyan-500 to-emerald-500 shadow-2xl group">
-              <div className="w-full h-full rounded-[22px] overflow-hidden bg-slate-950 flex flex-col items-center justify-center relative">
+            <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl p-[1.5px] bg-gradient-to-tr from-[#0066FF] via-[#00E5FF]/70 to-[#0066FF] shadow-[0_24px_80px_-24px_rgba(0,102,255,0.65)] group">
+              <div className="w-full h-full rounded-[22px] overflow-hidden bg-[#05070A] flex flex-col items-center justify-center relative">
                 {profile.avatar_url ? (
                   <Image
                     src={profile.avatar_url}
-                    alt={profile.full_name}
+                    alt={profile.full_name || BRAND_NAME}
                     fill
                     className="object-cover transition-transform duration-700 group-hover:scale-105"
                     priority
@@ -224,33 +230,39 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
                     <motion.div
                       whileHover={{ rotate: [0, -2, 2, 0], scale: 1.04 }}
                       transition={{ duration: 0.4 }}
-                      className="w-28 h-28 rounded-2xl bg-gradient-to-br from-slate-900 to-slate-800 border border-white/10 flex items-center justify-center shadow-inner"
+                      className="w-28 h-28 rounded-2xl bg-[#0D1117] border border-[#00E5FF]/25 flex items-center justify-center shadow-[inset_0_0_30px_rgba(0,102,255,0.18)]"
                     >
                       <span className="font-mono font-black text-5xl tracking-tighter">
-                        <span className="text-sky-400">R</span>
-                        <span className="text-emerald-400 -ml-1">T</span>
+                        <span className="text-white">R</span>
+                        <span className="text-[#00E5FF] -ml-1">T</span>
                       </span>
                     </motion.div>
                     <div>
                       <h3 className="font-bold text-white text-base tracking-tight">
-                        {profile.full_name}
+                        {BRAND_NAME}
                       </h3>
-                      <p className="text-xs font-mono text-sky-400/80">
+                      <p className="text-xs font-mono text-[#00E5FF]/85">
                         1st Dan Black Belt • Full-Stack
                       </p>
                     </div>
                   </div>
                 )}
 
-                {/* Floating Martial Arts Discipline Badge */}
+                {/* Subtle bottom gradient for badge legibility */}
+                <div
+                  aria-hidden="true"
+                  className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent pointer-events-none"
+                />
+
+                {/* Floating Discipline Badge */}
                 <motion.div
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.65, ease: MOTION_EASE.out }}
-                  className="absolute bottom-3 right-3 bg-slate-900/90 backdrop-blur-md border border-emerald-500/40 px-3.5 py-1.5 rounded-xl shadow-lg flex items-center gap-2"
+                  transition={{ duration: 0.5, delay: 0.62, ease: MOTION_EASE.out }}
+                  className="absolute bottom-3 right-3 bg-black/85 backdrop-blur-md border border-[#00E5FF]/40 px-3.5 py-1.5 rounded-xl shadow-lg flex items-center gap-2"
                 >
-                  <span className="w-2 h-2 rounded-full bg-emerald-400" />
-                  <span className="text-xs font-mono font-semibold text-emerald-400">
+                  <span className="w-2 h-2 rounded-full bg-[#00E5FF] shadow-[0_0_8px_#00E5FF]" />
+                  <span className="text-xs font-mono font-semibold text-[#00E5FF]">
                     Shorin-Ryu Karate
                   </span>
                 </motion.div>
@@ -268,8 +280,8 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
         >
           <a
             href="#featured-projects"
-            aria-label="Scroll to featured projects"
-            className="inline-flex flex-col items-center gap-1.5 text-[11px] font-mono text-muted hover:text-primary transition-colors"
+            aria-label="Scroll to explore"
+            className="inline-flex flex-col items-center gap-1.5 text-[11px] font-mono text-muted hover:text-[#00E5FF] transition-colors"
           >
             <span>Scroll to explore</span>
             <motion.span

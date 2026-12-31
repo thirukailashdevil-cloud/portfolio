@@ -165,7 +165,7 @@ export function TimelineSpine({
       <motion.div
         aria-hidden="true"
         style={{ scaleY }}
-        className="absolute left-0 top-2 bottom-2 w-[2px] origin-top rounded-full bg-gradient-to-b from-sky-400 via-cyan-400 to-emerald-400"
+        className="absolute left-0 top-2 bottom-2 w-[2px] origin-top rounded-full bg-gradient-to-b from-[#0066FF] via-[#00E5FF] to-[#0066FF]"
       />
       {children}
     </div>

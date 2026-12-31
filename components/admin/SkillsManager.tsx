@@ -186,7 +186,7 @@ export function SkillsManager({
                   title={skill.is_enabled ? "Hide skill" : "Show skill"}
                 >
                   {skill.is_enabled ? (
-                    <Eye className="w-3.5 h-3.5 text-emerald-400" />
+                    <Eye className="w-3.5 h-3.5 text-[#00E5FF]" />
                   ) : (
                     <EyeOff className="w-3.5 h-3.5" />
                   )}

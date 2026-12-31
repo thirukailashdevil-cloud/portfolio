@@ -4,7 +4,7 @@ import { requireAdmin, logAdminActivity } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/db/types";
 
-const ALLOWED_SETTING_KEYS = ["branding", "theme", "hero", "sections", "seo"] as const;
+const ALLOWED_SETTING_KEYS = ["branding", "about", "theme", "hero", "sections", "seo"] as const;
 
 export async function updateSiteSettingsAction(
   key: string,
@@ -21,12 +21,32 @@ export async function updateSiteSettingsAction(
   }
 
   try {
+    let payloadToSave = value;
+    if (key === "branding") {
+      // Preserve uploaded logo fields if omitted by the Website Settings form
+      const { data: existingRow } = await auth.supabase
+        .from("site_settings")
+        .select("value")
+        .eq("key", "branding")
+        .maybeSingle();
+      const existingBranding = (existingRow?.value as Record<string, any>) || {};
+      payloadToSave = {
+        ...existingBranding,
+        ...value,
+        logo_url: "logo_url" in value ? value.logo_url : existingBranding.logo_url ?? null,
+        logo_storage_path:
+          "logo_storage_path" in value
+            ? value.logo_storage_path
+            : existingBranding.logo_storage_path ?? null,
+      };
+    }
+
     const { error } = await auth.supabase
       .from("site_settings")
       .upsert(
         {
           key,
-          value,
+          value: payloadToSave,
           updated_at: new Date().toISOString(),
         },
         { onConflict: "key" }

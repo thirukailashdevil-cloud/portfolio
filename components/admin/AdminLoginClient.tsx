@@ -92,26 +92,25 @@ export function AdminLoginClient({
   }
 
   return (
-    <div className="min-h-screen flex items-center justify-center p-4 bg-background relative overflow-hidden">
-      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-96 h-96 bg-sky-500/10 blur-[120px] rounded-full pointer-events-none" />
+    <div className="min-h-screen flex items-center justify-center p-4 bg-black relative overflow-hidden ambient-canvas">
+      <div className="absolute top-1/4 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[360px] bg-[#0066FF]/15 blur-[130px] rounded-full pointer-events-none" />
 
       <motion.div
         initial={{ opacity: 0, y: 18, scale: 0.98 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
         transition={{ duration: 0.42, ease: MOTION_EASE.out }}
-        className="w-full max-w-md rounded-3xl border border-border bg-card/85 backdrop-blur-xl p-8 sm:p-10 shadow-2xl relative z-10 space-y-7"
+        className="w-full max-w-md rounded-3xl border border-white/10 bg-[#0D1117]/95 backdrop-blur-xl p-8 sm:p-10 shadow-[0_32px_90px_-24px_rgba(0,102,255,0.4)] relative z-10 space-y-7"
       >
-        {/* Top Monogram and Header */}
         <div className="text-center space-y-3">
           <div className="flex justify-center">
-            <RTLogo size="lg" href="" />
+            <RTLogo size="lg" href="" showWordmark={false} />
           </div>
           <div>
-            <h1 className="text-2xl font-black text-foreground tracking-tight">
+            <h1 className="text-2xl font-black text-white tracking-tight">
               {resetMode ? "Password Recovery" : "Administrator Sign In"}
             </h1>
-            <p className="text-xs text-muted font-mono mt-1">
-              Protected Portfolio Management Console
+            <p className="text-xs text-[#8B949E] font-mono mt-1">
+              Thirukailash.R.N. • Protected Management Console
             </p>
           </div>
         </div>
@@ -156,7 +155,7 @@ export function AdminLoginClient({
               initial={{ opacity: 0, y: -6 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0 }}
-              className="p-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 text-xs flex items-start gap-2.5"
+              className="p-4 rounded-xl border border-[#00E5FF]/35 bg-[#00E5FF]/10 text-[#00E5FF] text-xs flex items-start gap-2.5"
             >
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
               <p className="leading-relaxed">{resetMessage}</p>
@@ -189,7 +188,7 @@ export function AdminLoginClient({
                     required
                     autoComplete="email"
                     placeholder="you@example.com"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground placeholder:text-muted"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground placeholder:text-muted"
                   />
                 </div>
               </div>
@@ -220,7 +219,7 @@ export function AdminLoginClient({
                     required
                     autoComplete="current-password"
                     placeholder="••••••••••••"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground placeholder:text-muted"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground placeholder:text-muted"
                   />
                   <button
                     type="button"
@@ -236,7 +235,7 @@ export function AdminLoginClient({
               <button
                 type="submit"
                 disabled={loading || !supabaseConfigured}
-                className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:bg-primary-hover shadow-lg shadow-sky-500/20 transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
+                className="w-full inline-flex items-center justify-center gap-2 py-3 rounded-xl btn-electric font-bold text-xs active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {loading ? (
                   <>
@@ -274,7 +273,7 @@ export function AdminLoginClient({
                     required
                     autoComplete="email"
                     placeholder="you@example.com"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-sky-500 text-xs text-foreground placeholder:text-muted"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-border bg-background focus:outline-none focus:ring-2 focus:ring-[#00E5FF] text-xs text-foreground placeholder:text-muted"
                   />
                 </div>
               </div>
@@ -312,7 +311,7 @@ export function AdminLoginClient({
 
         <div className="pt-4 border-t border-border flex items-center justify-between text-[11px] text-muted">
           <span>Supabase Auth &amp; RLS</span>
-          <a href={publicSiteUrl} className="text-primary hover:underline">
+          <a href={publicSiteUrl} className="text-[#00E5FF] hover:underline">
             Back to Portfolio
           </a>
         </div>

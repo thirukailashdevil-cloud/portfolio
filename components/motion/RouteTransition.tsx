@@ -6,9 +6,8 @@ import { usePathname } from "next/navigation";
 import { MOTION_DURATION, MOTION_EASE } from "@/lib/motion";
 
 /**
- * Wraps route content inside PublicLayout or AdminLayoutClient so fixed chrome
- * (Navbar / Footer / Sidebar) stays steady while new route content enters smoothly.
- * Avoids initial SSR flash by animating subtle opacity + transform only on navigation.
+ * Smooth entrance + micro accent wipe when navigating between routes.
+ * Keeps persistent Navbar/Footer/Sidebar steady and preserves browser history.
  */
 export function RouteTransition({
   children,
@@ -35,7 +34,7 @@ export function RouteTransition({
   return (
     <motion.div
       key={pathname}
-      initial={{ opacity: 0, y: 14 }}
+      initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: MOTION_DURATION.normal, ease: MOTION_EASE.out }}
     >
