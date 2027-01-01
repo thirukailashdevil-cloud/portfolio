@@ -1,12 +1,13 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
 import Image from "next/image";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { Profile, SocialLink } from "@/lib/db/types";
 import { MOTION_EASE, MOTION_DURATION } from "@/lib/motion";
 import { BRAND_NAME } from "@/lib/branding";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
+import { Magnetic, SplitText } from "@/components/motion/PremiumFX";
 import {
   ArrowRight,
   ChevronDown,
@@ -34,10 +35,11 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
   const ctaResume = heroSettings?.cta_resume_label || "Download Resume";
   const ctaContact = heroSettings?.cta_contact_label || "Get in Touch";
 
-  // GPU-composited ambient parallax
+  // Subtle GPU-composited scroll parallax
   const { scrollY } = useScroll();
-  const glowY = useTransform(scrollY, [0, 600], [0, 90]);
-  const cardY = useTransform(scrollY, [0, 600], [0, 30]);
+  const glowY = useTransform(scrollY, [0, 700], [0, 120]);
+  const cardY = useTransform(scrollY, [0, 700], [0, 42]);
+  const cardScale = useTransform(scrollY, [0, 700], [1, 0.96]);
 
   const getSocialIcon = (platform: string) => {
     const p = platform.toLowerCase();
@@ -49,8 +51,8 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
   };
 
   return (
-    <section className="relative overflow-hidden pt-6 pb-20 sm:pb-28">
-      {/* Subtle architectural engineering grid backdrop */}
+    <section className="relative overflow-hidden min-h-[calc(100svh-7.5rem)] flex flex-col justify-center pt-4 pb-16 sm:pb-24">
+      {/* Subtle engineering grid backdrop */}
       <div
         aria-hidden="true"
         className="absolute inset-0 tech-grid [mask-image:radial-gradient(ellipse_80%_70%_at_50%_20%,#000_40%,transparent_100%)] pointer-events-none opacity-60"
@@ -60,21 +62,20 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
       <motion.div
         aria-hidden="true"
         style={{ y: glowY }}
-        initial={{ opacity: 0, scale: 0.92 }}
+        initial={{ opacity: 0, scale: 0.9 }}
         animate={{ opacity: 1, scale: 1 }}
         transition={{ duration: 1.0, ease: MOTION_EASE.out }}
-        className="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-[780px] h-[420px] bg-gradient-to-tr from-[#0066FF]/20 via-[#00E5FF]/12 to-transparent blur-[120px] pointer-events-none rounded-full"
+        className="hidden sm:block absolute top-0 left-1/2 -translate-x-1/2 w-[820px] h-[440px] bg-gradient-to-tr from-[#0066FF]/22 via-[#00E5FF]/12 to-transparent blur-[125px] pointer-events-none rounded-full will-change-transform"
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <div className="flex flex-col lg:flex-row items-center gap-12 lg:gap-16">
-          {/* Left Column: Layered staggered text entrance */}
+          {/* Left Column: Letter-by-letter masked reveal + staggered entrance */}
           <div className="flex-1 text-center lg:text-left space-y-6">
-            {/* Status & Philosophy Badges */}
             <motion.div
-              initial={{ opacity: 0, y: 12 }}
+              initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: MOTION_DURATION.normal, delay: 0.05, ease: MOTION_EASE.out }}
+              transition={{ duration: MOTION_DURATION.normal, delay: 0.08, ease: MOTION_EASE.out }}
               className="flex flex-wrap items-center justify-center lg:justify-start gap-3"
             >
               <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-[#00E5FF]/10 border border-[#00E5FF]/30 text-xs font-semibold text-[#00E5FF]">
@@ -88,46 +89,42 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
               </div>
             </motion.div>
 
-            {/* Masked Main Headline */}
+            {/* Letter-by-letter Animated Headline */}
             <div className="space-y-3">
-              <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tight text-foreground overflow-hidden leading-[1.05]">
-                <motion.span
-                  initial={{ y: "100%", opacity: 0 }}
-                  animate={{ y: "0%", opacity: 1 }}
-                  transition={{ duration: 0.68, delay: 0.12, ease: MOTION_EASE.out }}
-                  className="block"
-                >
-                  <span className="bg-gradient-to-r from-white via-white to-[#00E5FF] dark:from-white dark:via-[#E6F4FF] dark:to-[#00E5FF] bg-clip-text text-transparent">
-                    {title}
-                  </span>
-                </motion.span>
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-black tracking-tight text-foreground leading-[1.06]">
+                <SplitText
+                  text={title}
+                  mode="letters"
+                  trigger="mount"
+                  delay={0.14}
+                  stagger={0.028}
+                  charClassName="bg-gradient-to-b from-white via-[#E6F4FF] to-[#00E5FF] bg-clip-text text-transparent"
+                />
               </h1>
 
               <motion.p
                 initial={{ opacity: 0, y: 16 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: MOTION_DURATION.normal, delay: 0.26, ease: MOTION_EASE.out }}
+                transition={{ duration: MOTION_DURATION.normal, delay: 0.42, ease: MOTION_EASE.out }}
                 className="text-lg sm:text-xl font-semibold text-[#00E5FF] font-mono tracking-tight"
               >
                 {heroSettings?.highlighted_phrase || profile.title}
               </motion.p>
             </div>
 
-            {/* Short Intro */}
             <motion.p
               initial={{ opacity: 0, y: 16 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: MOTION_DURATION.normal, delay: 0.34, ease: MOTION_EASE.out }}
+              transition={{ duration: MOTION_DURATION.normal, delay: 0.5, ease: MOTION_EASE.out }}
               className="text-base sm:text-lg text-muted max-w-2xl mx-auto lg:mx-0 leading-relaxed"
             >
               {subtitle}
             </motion.p>
 
-            {/* Location & Contact Meta */}
             <motion.div
               initial={{ opacity: 0, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: MOTION_DURATION.normal, delay: 0.42, ease: MOTION_EASE.out }}
+              transition={{ duration: MOTION_DURATION.normal, delay: 0.58, ease: MOTION_EASE.out }}
               className="flex flex-wrap items-center justify-center lg:justify-start gap-5 text-xs text-muted pt-1"
             >
               <div className="flex items-center gap-1.5">
@@ -145,74 +142,84 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
               </div>
             </motion.div>
 
-            {/* Primary Action Buttons */}
+            {/* Magnetic Primary Action Buttons */}
             <motion.div
               initial={{ opacity: 0, y: 14 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: MOTION_DURATION.normal, delay: 0.5, ease: MOTION_EASE.out }}
+              transition={{ duration: MOTION_DURATION.normal, delay: 0.66, ease: MOTION_EASE.out }}
               className="flex flex-wrap items-center justify-center lg:justify-start gap-3 pt-4"
             >
-              <Link
-                href="/projects"
-                prefetch={true}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm btn-electric hover:-translate-y-0.5 active:translate-y-0 group"
-              >
-                <span>{ctaProjects}</span>
-                <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
+              <Magnetic strength={0.2}>
+                <TransitionLink
+                  href="/projects"
+                  transitionLabel="Projects"
+                  prefetch={true}
+                  className="inline-flex items-center gap-2 px-6 py-3 rounded-xl font-semibold text-sm btn-electric hover:-translate-y-0.5 active:translate-y-0 group"
+                >
+                  <span>{ctaProjects}</span>
+                  <ArrowRight className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </TransitionLink>
+              </Magnetic>
 
-              <Link
-                href="/resume"
-                prefetch={true}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-border bg-card text-foreground font-semibold text-sm hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-all duration-200 hover:-translate-y-0.5"
-              >
-                <Download className="w-4 h-4 text-[#00E5FF]" />
-                <span>{ctaResume}</span>
-              </Link>
+              <Magnetic strength={0.18}>
+                <TransitionLink
+                  href="/resume"
+                  transitionLabel="Resume"
+                  prefetch={true}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-border bg-card text-foreground font-semibold text-sm hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-all duration-200 hover:-translate-y-0.5"
+                >
+                  <Download className="w-4 h-4 text-[#00E5FF]" />
+                  <span>{ctaResume}</span>
+                </TransitionLink>
+              </Magnetic>
 
-              <Link
-                href="/contact"
-                prefetch={true}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-border bg-background-alt text-foreground/85 font-semibold text-sm hover:text-foreground hover:border-[#0066FF]/50 transition-all duration-200 hover:-translate-y-0.5"
-              >
-                <Mail className="w-4 h-4 text-[#0066FF]" />
-                <span>{ctaContact}</span>
-              </Link>
+              <Magnetic strength={0.18}>
+                <TransitionLink
+                  href="/contact"
+                  transitionLabel="Contact"
+                  prefetch={true}
+                  className="inline-flex items-center gap-2 px-5 py-3 rounded-xl border border-border bg-background-alt text-foreground/85 font-semibold text-sm hover:text-foreground hover:border-[#0066FF]/50 transition-all duration-200 hover:-translate-y-0.5"
+                >
+                  <Mail className="w-4 h-4 text-[#0066FF]" />
+                  <span>{ctaContact}</span>
+                </TransitionLink>
+              </Magnetic>
             </motion.div>
 
-            {/* Social Links Row */}
+            {/* Magnetic Social Row */}
             {socialLinks.length > 0 && (
               <motion.div
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                transition={{ duration: MOTION_DURATION.normal, delay: 0.6 }}
+                transition={{ duration: MOTION_DURATION.normal, delay: 0.76 }}
                 className="flex items-center justify-center lg:justify-start gap-2 pt-3"
               >
                 <span className="text-xs font-mono text-muted mr-1">Connect:</span>
                 {socialLinks.map((link) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target={link.url.startsWith("mailto:") ? undefined : "_blank"}
-                    rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                    className="p-2 rounded-lg border border-border bg-card hover:text-[#00E5FF] hover:border-[#00E5FF]/50 hover:-translate-y-0.5 transition-all duration-200 text-muted"
-                    aria-label={link.platform}
-                    title={link.platform}
-                  >
-                    {getSocialIcon(link.icon || link.platform)}
-                  </a>
+                  <Magnetic key={link.id} strength={0.24}>
+                    <a
+                      href={link.url}
+                      target={link.url.startsWith("mailto:") ? undefined : "_blank"}
+                      rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                      className="inline-flex p-2 rounded-lg border border-border bg-card hover:text-[#00E5FF] hover:border-[#00E5FF]/50 transition-all duration-200 text-muted"
+                      aria-label={link.platform}
+                      title={link.platform}
+                    >
+                      {getSocialIcon(link.icon || link.platform)}
+                    </a>
+                  </Magnetic>
                 ))}
               </motion.div>
             )}
           </div>
 
-          {/* Right Column: Masked Portrait Showcase with Electric Blue / Cyan Frame */}
+          {/* Right Column: Masked Portrait with Scroll Parallax */}
           <motion.div
-            style={{ y: cardY }}
-            initial={{ opacity: 0, scale: 0.94, clipPath: "inset(10% 0% 0% 0% round 28px)" }}
+            style={{ y: cardY, scale: cardScale }}
+            initial={{ opacity: 0, scale: 0.92, clipPath: "inset(14% 0% 0% 0% round 28px)" }}
             animate={{ opacity: 1, scale: 1, clipPath: "inset(0% 0% 0% 0% round 28px)" }}
-            transition={{ duration: 0.82, delay: 0.2, ease: MOTION_EASE.out }}
-            className="relative shrink-0 w-64 sm:w-80 lg:w-96 flex flex-col items-center"
+            transition={{ duration: 0.88, delay: 0.24, ease: MOTION_EASE.out }}
+            className="relative shrink-0 w-64 sm:w-80 lg:w-96 flex flex-col items-center will-change-transform"
           >
             <div className="relative w-64 h-64 sm:w-80 sm:h-80 rounded-3xl p-[1.5px] bg-gradient-to-tr from-[#0066FF] via-[#00E5FF]/70 to-[#0066FF] shadow-[0_24px_80px_-24px_rgba(0,102,255,0.65)] group">
               <div className="w-full h-full rounded-[22px] overflow-hidden bg-[#05070A] flex flex-col items-center justify-center relative">
@@ -228,7 +235,7 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
                 ) : (
                   <div className="flex flex-col items-center justify-center p-8 text-center space-y-4">
                     <motion.div
-                      whileHover={{ rotate: [0, -2, 2, 0], scale: 1.04 }}
+                      whileHover={{ rotate: [0, -2, 2, 0], scale: 1.05 }}
                       transition={{ duration: 0.4 }}
                       className="w-28 h-28 rounded-2xl bg-[#0D1117] border border-[#00E5FF]/25 flex items-center justify-center shadow-[inset_0_0_30px_rgba(0,102,255,0.18)]"
                     >
@@ -248,17 +255,15 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
                   </div>
                 )}
 
-                {/* Subtle bottom gradient for badge legibility */}
                 <div
                   aria-hidden="true"
                   className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/80 to-transparent pointer-events-none"
                 />
 
-                {/* Floating Discipline Badge */}
                 <motion.div
-                  initial={{ opacity: 0, y: 12 }}
+                  initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.5, delay: 0.62, ease: MOTION_EASE.out }}
+                  transition={{ duration: 0.5, delay: 0.7, ease: MOTION_EASE.out }}
                   className="absolute bottom-3 right-3 bg-black/85 backdrop-blur-md border border-[#00E5FF]/40 px-3.5 py-1.5 rounded-xl shadow-lg flex items-center gap-2"
                 >
                   <span className="w-2 h-2 rounded-full bg-[#00E5FF] shadow-[0_0_8px_#00E5FF]" />
@@ -275,7 +280,7 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
         <motion.div
           initial={{ opacity: 0 }}
           animate={{ opacity: 1 }}
-          transition={{ delay: 0.85, duration: 0.5 }}
+          transition={{ delay: 0.95, duration: 0.5 }}
           className="hidden sm:flex justify-center pt-14"
         >
           <a
@@ -285,7 +290,7 @@ export function Hero({ profile, heroSettings, socialLinks = [] }: HeroProps) {
           >
             <span>Scroll to explore</span>
             <motion.span
-              animate={{ y: [0, 5, 0] }}
+              animate={{ y: [0, 6, 0] }}
               transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
             >
               <ChevronDown className="w-4 h-4" />

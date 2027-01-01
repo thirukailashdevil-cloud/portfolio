@@ -18,7 +18,7 @@ import type {
  */
 export const PREVIEW_PROFILE: Profile = {
   id: "a0000000-0000-0000-0000-000000000001",
-  full_name: "Thirukailash.R.N.",
+  full_name: "R.N. THIRUKAILASH",
   title: "BCA Student | Front-End Developer | Full-Stack Developer",
   bio: 'Driven full-stack developer and BCA student passionate about engineering resilient, high-performance web applications and fluid digital experiences. Anchored by the martial arts philosophy of "Discipline Beyond Code," I bring rigorous problem-solving, structured design systems, and steadfast consistency to every software initiative.',
   short_intro:
@@ -329,7 +329,7 @@ export const PREVIEW_ACHIEVEMENTS: Achievement[] = [
 
 export const PREVIEW_RESUME: Resume = {
   id: "r1",
-  title: "Thirukailash.R.N. – Professional Resume",
+  title: "R.N. THIRUKAILASH – Professional Resume",
   file_url: "/resume/thirukailash-resume.pdf",
   file_size: "Placeholder PDF",
   version: "2026.1",
@@ -362,12 +362,12 @@ export const PREVIEW_SOCIAL_LINKS: SocialLink[] = [
 
 export const PREVIEW_SETTINGS: Record<string, any> = {
   branding: {
-    site_name: "Thirukailash.R.N.",
+    site_name: "R.N. THIRUKAILASH",
     logo_text: "RT",
     logo_url: null,
     logo_storage_path: null,
     tagline: "Discipline Beyond Code",
-    footer_credit: "Designed & Engineered by Thirukailash.R.N. All rights reserved.",
+    footer_credit: "Designed & Engineered by R.N. THIRUKAILASH All rights reserved.",
   },
   theme: {
     default_theme: "dark",
@@ -375,7 +375,7 @@ export const PREVIEW_SETTINGS: Record<string, any> = {
   },
   hero: {
     eyebrow: "DISCIPLINE BEYOND CODE",
-    title: "Thirukailash.R.N.",
+    title: "R.N. THIRUKAILASH",
     highlighted_phrase: "Full-Stack Developer & Martial Artist",
     subtitle:
       "BCA Student crafting high-performance, resilient web solutions with precision, modern full-stack technologies, and unwavering discipline.",
@@ -393,10 +393,10 @@ export const PREVIEW_SETTINGS: Record<string, any> = {
     contact_cta: { enabled: true, order: 7, title: "Let's Build Something Exceptional", subtitle: "Open for full-time opportunities, internships, and freelance projects" },
   },
   seo: {
-    meta_title: "Thirukailash.R.N. – Developer Portfolio | Discipline Beyond Code",
+    meta_title: "R.N. THIRUKAILASH – Developer Portfolio | Discipline Beyond Code",
     meta_description:
-      "Official developer portfolio of Thirukailash.R.N. — Full-Stack Developer, BCA Student, 1st Dan Black Belt in Shorin-Ryu Karate. Based in Chennai, India.",
+      "Official developer portfolio of R.N. THIRUKAILASH — Full-Stack Developer, BCA Student, 1st Dan Black Belt in Shorin-Ryu Karate. Based in Chennai, India.",
     keywords:
-      "Thirukailash.R.N., Thirukailash, Full-Stack Developer, Next.js, React, TypeScript, Chennai, BCA, Karate Black Belt",
+      "R.N. THIRUKAILASH, Thirukailash, Full-Stack Developer, Next.js, React, TypeScript, Chennai, BCA, Karate Black Belt",
   },
 };

@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
 import Image from "next/image";
 import { motion } from "framer-motion";
 import { Project } from "@/lib/db/types";
@@ -23,8 +23,9 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
       }`}
     >
       {/* Cover Image Area */}
-      <Link
+      <TransitionLink
         href={`/projects/${project.slug}`}
+        transitionLabel="Case Study"
         className="relative aspect-[16/9] w-full overflow-hidden bg-[#05070A] border-b border-border block"
       >
         {project.cover_image_url ? (
@@ -82,19 +83,20 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
             <ArrowUpRight className="w-3 h-3" />
           </span>
         </div>
-      </Link>
+      </TransitionLink>
 
       {/* Content Area */}
       <div className="p-6 flex-1 flex flex-col justify-between">
         <div className="space-y-3">
-          <Link
+          <TransitionLink
             href={`/projects/${project.slug}`}
+            transitionLabel="Case Study"
             className="block group-hover:text-[#00E5FF] transition-colors"
           >
             <h3 className="text-xl font-bold tracking-tight text-foreground line-clamp-1">
               {project.title}
             </h3>
-          </Link>
+          </TransitionLink>
           <p className="text-sm text-muted line-clamp-2 leading-relaxed">
             {project.short_description}
           </p>
@@ -119,13 +121,14 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
 
         {/* Footer Actions */}
         <div className="pt-6 mt-6 border-t border-border flex items-center justify-between">
-          <Link
+          <TransitionLink
             href={`/projects/${project.slug}`}
+            transitionLabel="Case Study"
             className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00E5FF] hover:text-white transition-colors group/link"
           >
             <span className="animated-underline">Explore Case Study</span>
             <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/link:translate-x-0.5 group-hover/link:-translate-y-0.5" />
-          </Link>
+          </TransitionLink>
 
           <div className="flex items-center gap-2">
             {project.github_url && (

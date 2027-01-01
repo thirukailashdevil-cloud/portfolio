@@ -1,5 +1,5 @@
 import React from "react";
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { AboutView } from "@/components/public/AboutView";
 import { Reveal } from "@/components/motion/Reveal";
@@ -35,13 +35,14 @@ export default async function AboutPage() {
             <p className="text-sm text-muted max-w-md mx-auto">
               This section is temporarily disabled by the portfolio administrator.
             </p>
-            <Link
+            <TransitionLink
               href="/"
+              transitionLabel="Home"
               className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl btn-electric text-xs font-semibold"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>Return Home</span>
-            </Link>
+            </TransitionLink>
           </Reveal>
         </div>
       )}

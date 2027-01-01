@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/ThemeProvider";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { BrandingProvider } from "@/components/branding/BrandingProvider";
 import { BrandLoader } from "@/components/motion/BrandLoader";
+import { PageTransitionProvider } from "@/components/motion/TransitionProvider";
 import { getSiteSettings } from "@/lib/db/queries";
 import { getPublicSiteUrl } from "@/lib/env";
 import { BRAND_NAME, resolveBranding } from "@/lib/branding";
@@ -78,8 +79,10 @@ export default async function RootLayout({
         >
           <BrandingProvider initialBranding={initialBranding}>
             <MotionProvider>
-              <BrandLoader />
-              {children}
+              <PageTransitionProvider>
+                <BrandLoader />
+                {children}
+              </PageTransitionProvider>
             </MotionProvider>
           </BrandingProvider>
         </ThemeProvider>

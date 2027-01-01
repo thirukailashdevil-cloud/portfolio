@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { useBranding } from "@/components/branding/BrandingProvider";
 import { BRAND_NAME } from "@/lib/branding";
 
@@ -11,7 +11,6 @@ interface RTLogoProps {
   href?: string;
   showWordmark?: boolean;
   wordmarkOverride?: string;
-  /** Optional explicit override used in preview/modal contexts */
   logoUrlOverride?: string | null;
 }
 
@@ -76,14 +75,13 @@ export function RTLogo({
     </div>
   );
 
-  // Split trailing dot for cyan highlight on Thirukailash.R.N.
   const renderWordmark = () => {
-    if (displayName === "Thirukailash.R.N.") {
+    const upper = displayName.toUpperCase();
+    if (upper === "R.N. THIRUKAILASH" || upper === "R.N.THIRUKAILASH") {
       return (
         <>
-          Thirukailash<span className="text-[#00E5FF]">.</span>R
-          <span className="text-[#0066FF]">.</span>N
-          <span className="text-[#00E5FF]">.</span>
+          R<span className="text-[#00E5FF]">.</span>N
+          <span className="text-[#0066FF]">.</span> THIRUKAILASH
         </>
       );
     }
@@ -92,17 +90,17 @@ export function RTLogo({
 
   if (href) {
     return (
-      <Link
+      <TransitionLink
         href={href}
         className="inline-flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] rounded-xl"
       >
         {logoMark}
         {showWordmark && (
-          <span className="font-bold text-foreground tracking-tight text-sm sm:text-base group-hover:text-[#00E5FF] transition-colors hidden sm:inline-block whitespace-nowrap">
+          <span className="font-bold text-foreground tracking-[0.06em] text-xs sm:text-sm group-hover:text-[#00E5FF] transition-colors hidden sm:inline-block whitespace-nowrap">
             {renderWordmark()}
           </span>
         )}
-      </Link>
+      </TransitionLink>
     );
   }
 

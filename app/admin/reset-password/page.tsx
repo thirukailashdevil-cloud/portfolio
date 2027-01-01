@@ -55,7 +55,7 @@ export default function AdminResetPasswordPage() {
               Set New Password
             </h1>
             <p className="text-xs text-[#8B949E] font-mono mt-1">
-              Thirukailash.R.N. • Minimum 8 characters
+              R.N. THIRUKAILASH • Minimum 8 characters
             </p>
           </div>
         </div>

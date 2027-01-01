@@ -63,7 +63,7 @@ export function ResumeManager({ initialResumes }: { initialResumes: Resume[] }) 
       const newVersion = `${new Date().getFullYear()}.${resumes.length + 1}`;
 
       const dbRes = await upsertResumeAction({
-        title: `Thirukailash.R.N. – Resume v${newVersion}`,
+        title: `R.N. THIRUKAILASH – Resume v${newVersion}`,
         file_url: uploadRes.data.publicUrl,
         file_size: fileSizeLabel,
         version: newVersion,

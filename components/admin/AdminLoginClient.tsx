@@ -110,7 +110,7 @@ export function AdminLoginClient({
               {resetMode ? "Password Recovery" : "Administrator Sign In"}
             </h1>
             <p className="text-xs text-[#8B949E] font-mono mt-1">
-              Thirukailash.R.N. • Protected Management Console
+              R.N. THIRUKAILASH • Protected Management Console
             </p>
           </div>
         </div>

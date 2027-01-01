@@ -2,6 +2,7 @@ import React from "react";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/Reveal";
 import { CountUpStat } from "@/components/motion/CountUpStat";
+import { SplitText } from "@/components/motion/PremiumFX";
 import { getSkills, getSkillCategories } from "@/lib/db/queries";
 import { Code2, Sparkles, Layers } from "lucide-react";
 
@@ -33,7 +34,7 @@ export default async function SkillsPage() {
               <span>Technical Capabilities</span>
             </div>
             <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-foreground">
-              Technical Skills & Engineering Toolkit
+              <SplitText text="Technical Skills & Engineering Toolkit" mode="words" trigger="mount" delay={0.08} stagger={0.045} />
             </h1>
             <p className="text-base sm:text-lg text-muted leading-relaxed">
               A comprehensive, database-backed directory of my technical competencies across modern web engineering, relational architecture, and tooling.

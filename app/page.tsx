@@ -1,5 +1,7 @@
 import React from "react";
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
+import { Magnetic } from "@/components/motion/PremiumFX";
+import { CountUpStat } from "@/components/motion/CountUpStat";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { Hero } from "@/components/public/Hero";
 import { ProjectCard } from "@/components/public/ProjectCard";
@@ -68,6 +70,31 @@ export default async function HomePage() {
         />
       )}
 
+      {/* 1.5 Live Portfolio Telemetry Strip (real Supabase counts) */}
+      <section className="border-t border-border bg-background-alt/70 py-10">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <StaggerGrid stagger={0.08} className="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
+            {[
+              { label: "Featured Projects", value: featuredProjects.length },
+              { label: "Core Skills", value: featuredSkills.length },
+              { label: "Experience Roles", value: experiences.length },
+              { label: "Honors & Awards", value: achievements.length },
+            ].map((stat) => (
+              <StaggerItem key={stat.label}>
+                <div className="p-5 rounded-2xl elevated-card text-center space-y-1">
+                  <span className="text-3xl sm:text-4xl font-black text-[#00E5FF] tabular-nums block">
+                    <CountUpStat value={stat.value} />
+                  </span>
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-muted block">
+                    {stat.label}
+                  </span>
+                </div>
+              </StaggerItem>
+            ))}
+          </StaggerGrid>
+        </div>
+      </section>
+
       {/* 2. Dynamic About Me Teaser Band */}
       {show("about") && about.is_visible && (
         <section className="relative py-20 border-t border-border bg-background-alt">
@@ -98,13 +125,14 @@ export default async function HomePage() {
                   </div>
                 )}
                 <div className="pt-2">
-                  <Link
+                  <TransitionLink
                     href="/about"
+                    transitionLabel="About Me"
                     className="inline-flex items-center gap-2 text-sm font-semibold text-[#00E5FF] hover:text-white transition-colors group"
                   >
                     <span className="animated-underline">Read Full Story</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-                  </Link>
+                  </TransitionLink>
                 </div>
               </div>
 
@@ -157,13 +185,14 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <Link
+              <TransitionLink
                 href="/projects"
+                transitionLabel="Projects"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#00E5FF] hover:text-white transition-colors group self-start md:self-auto"
               >
                 <span className="animated-underline">Explore All Projects</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </Link>
+              </TransitionLink>
             </Reveal>
 
             {featuredProjects.length > 0 ? (
@@ -235,13 +264,14 @@ export default async function HomePage() {
             )}
 
             <Reveal delay={0.15} className="text-center mt-10">
-              <Link
+              <TransitionLink
                 href="/skills"
+                transitionLabel="Skills"
                 className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-card text-xs font-semibold text-foreground hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-all group"
               >
                 <span>View Complete Skills Matrix</span>
                 <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-              </Link>
+              </TransitionLink>
             </Reveal>
           </div>
         </section>
@@ -266,13 +296,14 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <Link
+              <TransitionLink
                 href="/experience"
+                transitionLabel="Experience"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#00E5FF] hover:text-white transition-colors group self-start md:self-auto"
               >
                 <span className="animated-underline">View Full Timeline</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </Link>
+              </TransitionLink>
             </Reveal>
 
             {experiences.length > 0 ? (
@@ -350,13 +381,14 @@ export default async function HomePage() {
                 </p>
               </div>
 
-              <Link
+              <TransitionLink
                 href="/achievements"
+                transitionLabel="Achievements"
                 className="inline-flex items-center gap-2 text-sm font-semibold text-[#00E5FF] hover:text-white transition-colors group self-start md:self-auto"
               >
                 <span className="animated-underline">Explore All Accolades</span>
                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-              </Link>
+              </TransitionLink>
             </Reveal>
 
             {achievements.length > 0 ? (
@@ -402,18 +434,24 @@ export default async function HomePage() {
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-                  <Link
-                    href="/contact"
-                    className="px-6 py-3 rounded-xl btn-electric font-semibold text-sm hover:-translate-y-0.5 active:translate-y-0"
-                  >
-                    Start a Conversation
-                  </Link>
-                  <Link
-                    href="/resume"
-                    className="px-6 py-3 rounded-xl border border-white/15 bg-black/50 text-white font-semibold text-sm hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-all duration-200 hover:-translate-y-0.5 backdrop-blur-md"
-                  >
-                    Download Resume (PDF)
-                  </Link>
+                  <Magnetic strength={0.2}>
+                    <TransitionLink
+                      href="/contact"
+                      transitionLabel="Contact"
+                      className="inline-block px-6 py-3 rounded-xl btn-electric font-semibold text-sm hover:-translate-y-0.5 active:translate-y-0"
+                    >
+                      Start a Conversation
+                    </TransitionLink>
+                  </Magnetic>
+                  <Magnetic strength={0.18}>
+                    <TransitionLink
+                      href="/resume"
+                      transitionLabel="Resume"
+                      className="inline-block px-6 py-3 rounded-xl border border-white/15 bg-black/50 text-white font-semibold text-sm hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-all duration-200 hover:-translate-y-0.5 backdrop-blur-md"
+                    >
+                      Download Resume (PDF)
+                    </TransitionLink>
+                  </Magnetic>
                 </div>
               </div>
             </Reveal>

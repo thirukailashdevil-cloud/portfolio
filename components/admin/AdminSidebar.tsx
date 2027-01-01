@@ -81,7 +81,7 @@ export function AdminSidebar({
             {(!collapsed || isMobileDrawer) && (
               <div className="truncate">
                 <span className="font-bold text-sm text-foreground block truncate">
-                  Thirukailash.R.N.
+                  R.N. THIRUKAILASH
                 </span>
                 <span className="text-[10px] font-mono text-[#00E5FF] uppercase tracking-wider block">
                   Admin CMS

@@ -2,6 +2,7 @@ import React from "react";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { CertificateModal } from "@/components/public/CertificateModal";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/Reveal";
+import { SplitText } from "@/components/motion/PremiumFX";
 import { getAchievements } from "@/lib/db/queries";
 import { Award, ShieldCheck } from "lucide-react";
 
@@ -20,7 +21,7 @@ export default async function AchievementsPage() {
             <span>Honors & Discipline</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-foreground">
-            Achievements & Accolades
+            <SplitText text="Achievements & Accolades" mode="words" trigger="mount" delay={0.08} stagger={0.06} />
           </h1>
           <p className="text-base sm:text-lg text-muted leading-relaxed">
             Martial arts discipline, competitive tournaments, and leadership milestones. Click on any achievement card to inspect the credential details and certificate overview.

@@ -61,7 +61,7 @@ export function AdminLayoutClient({
       case "/activity-logs":
         return { title: "Admin Activity Audit Logs", subtitle: "Track administrative operations" };
       default:
-        return { title: "Admin CMS Control", subtitle: "Thirukailash.R.N. Administration" };
+        return { title: "Admin CMS Control", subtitle: "R.N. THIRUKAILASH Administration" };
     }
   };
 

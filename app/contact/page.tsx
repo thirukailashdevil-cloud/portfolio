@@ -2,6 +2,7 @@ import React from "react";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { ContactForm } from "@/components/public/ContactForm";
 import { Reveal } from "@/components/motion/Reveal";
+import { SplitText } from "@/components/motion/PremiumFX";
 import { getProfile, getSocialLinks } from "@/lib/db/queries";
 import {
   Mail,
@@ -41,7 +42,7 @@ export default async function ContactPage() {
             <span>Direct Inquiries</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-foreground">
-            Get in Touch
+            <SplitText text="Get in Touch" mode="words" trigger="mount" delay={0.08} stagger={0.06} />
           </h1>
           <p className="text-base sm:text-lg text-muted leading-relaxed">
             Have an engineering role, internship opportunity, or technical collaboration? Leave a message below and I will respond promptly.

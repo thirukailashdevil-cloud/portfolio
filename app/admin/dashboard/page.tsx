@@ -103,7 +103,7 @@ export default async function AdminDashboardPage() {
         <div aria-hidden="true" className="absolute top-0 inset-x-0 h-px cyan-accent-line" />
         <div className="space-y-2">
           <span className="text-xs font-mono font-semibold text-[#00E5FF] uppercase tracking-wider">
-            Thirukailash.R.N. • Operational Home
+            R.N. THIRUKAILASH • Operational Home
           </span>
           <h2 className="text-2xl sm:text-3xl font-black text-white">
             Welcome Back

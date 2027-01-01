@@ -1,6 +1,7 @@
 import React from "react";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { Reveal } from "@/components/motion/Reveal";
+import { SplitText } from "@/components/motion/PremiumFX";
 import {
   getActiveResume,
   getProfile,
@@ -40,7 +41,13 @@ export default async function ResumePage() {
                 <span>Official Curriculum Vitae</span>
               </div>
               <h1 className="text-2xl sm:text-3xl font-black text-foreground">
-                {resume?.title || `${profile.full_name} – Curriculum Vitae`}
+                <SplitText
+                  text={resume?.title || `${profile.full_name} – Curriculum Vitae`}
+                  mode="words"
+                  trigger="mount"
+                  delay={0.06}
+                  stagger={0.04}
+                />
               </h1>
               <p className="text-xs font-mono text-muted flex flex-wrap items-center gap-2">
                 {resume ? (

@@ -1,5 +1,6 @@
 import React from "react";
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
+import { SplitText, Magnetic } from "@/components/motion/PremiumFX";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PublicLayout } from "@/components/public/PublicLayout";
@@ -34,13 +35,14 @@ export default async function ProjectDetailPage({
       <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
         {/* Back Link */}
         <Reveal>
-          <Link
+          <TransitionLink
             href="/projects"
+            transitionLabel="Projects"
             className="inline-flex items-center gap-2 text-xs font-semibold text-muted hover:text-foreground transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             <span className="animated-underline">Back to Projects</span>
-          </Link>
+          </TransitionLink>
         </Reveal>
 
         {/* Hero Title and Meta */}
@@ -61,7 +63,7 @@ export default async function ProjectDetailPage({
           </div>
 
           <h1 className="text-3xl sm:text-5xl font-black tracking-tight text-foreground">
-            {project.title}
+            <SplitText text={project.title} mode="words" trigger="mount" delay={0.08} stagger={0.05} />
           </h1>
 
           <p className="text-base sm:text-xl text-muted leading-relaxed">
@@ -204,20 +206,24 @@ export default async function ProjectDetailPage({
 
         {/* Bottom Navigation */}
         <Reveal className="pt-10 border-t border-border flex flex-wrap items-center justify-between gap-4">
-          <Link
+          <TransitionLink
             href="/projects"
+            transitionLabel="Projects"
             className="inline-flex items-center gap-2 text-xs font-semibold text-[#00E5FF] hover:text-white transition-colors group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             <span className="animated-underline">Explore Other Projects</span>
-          </Link>
+          </TransitionLink>
 
-          <Link
-            href="/contact"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl btn-electric text-xs font-semibold hover:-translate-y-0.5"
-          >
-            <span>Inquire About Similar Work</span>
-          </Link>
+          <Magnetic strength={0.2}>
+            <TransitionLink
+              href="/contact"
+              transitionLabel="Contact"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl btn-electric text-xs font-semibold hover:-translate-y-0.5"
+            >
+              <span>Inquire About Similar Work</span>
+            </TransitionLink>
+          </Magnetic>
         </Reveal>
       </div>
     </PublicLayout>

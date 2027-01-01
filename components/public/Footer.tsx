@@ -1,6 +1,7 @@
 import React from "react";
-import Link from "next/link";
 import { RTLogo } from "@/components/ui/RTLogo";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
+import { Magnetic } from "@/components/motion/PremiumFX";
 import { SocialLink } from "@/lib/db/types";
 import { Reveal } from "@/components/motion/Reveal";
 import { BRAND_NAME } from "@/lib/branding";
@@ -42,14 +43,12 @@ export function Footer({
   };
 
   return (
-    <footer className="relative border-t border-border bg-background-alt/90 backdrop-blur-xl pt-16 pb-12 overflow-hidden transition-colors">
-      {/* Subtle cyan hairline highlight */}
+    <footer className="relative border-t border-border bg-background-alt/90 backdrop-blur-xl pt-16 pb-12 overflow-hidden transition-colors z-10">
       <div aria-hidden="true" className="absolute top-0 inset-x-0 h-px cyan-accent-line" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
         <Reveal>
           <div className="grid grid-cols-1 md:grid-cols-4 gap-10 pb-12 border-b border-border">
-            {/* Col 1: Brand & Philosophy */}
             <div className="md:col-span-2 space-y-4">
               <RTLogo href="/" size="md" />
               <p className="text-sm text-muted max-w-md leading-relaxed">
@@ -61,7 +60,6 @@ export function Footer({
               </div>
             </div>
 
-            {/* Col 2: Navigation Links */}
             <div className="space-y-3">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-muted font-mono">
                 Explore
@@ -77,18 +75,18 @@ export function Footer({
                   { label: "Contact", href: "/contact" },
                 ].map((item) => (
                   <li key={item.href}>
-                    <Link
+                    <TransitionLink
                       href={item.href}
+                      transitionLabel={item.label}
                       className="text-foreground/75 hover:text-[#00E5FF] transition-colors animated-underline inline-block"
                     >
                       {item.label}
-                    </Link>
+                    </TransitionLink>
                   </li>
                 ))}
               </ul>
             </div>
 
-            {/* Col 3: Location & Connect */}
             <div className="space-y-3">
               <h4 className="text-xs font-semibold uppercase tracking-wider text-muted font-mono">
                 Connect
@@ -107,28 +105,27 @@ export function Footer({
                 </a>
               </div>
 
-              {/* Social Link Badges */}
               <div className="flex flex-wrap gap-2 pt-2">
                 {socialLinks.map((link) => (
-                  <a
-                    key={link.id}
-                    href={link.url}
-                    target={link.url.startsWith("mailto:") ? undefined : "_blank"}
-                    rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                    className="p-2.5 rounded-xl border border-border bg-card hover:text-[#00E5FF] hover:border-[#00E5FF]/50 hover:-translate-y-0.5 hover:shadow-[0_0_20px_-8px_rgba(0,229,255,0.5)] transition-all duration-200 text-muted"
-                    aria-label={link.platform}
-                    title={link.platform}
-                  >
-                    {getIcon(link.icon || link.platform)}
-                  </a>
+                  <Magnetic key={link.id} strength={0.22}>
+                    <a
+                      href={link.url}
+                      target={link.url.startsWith("mailto:") ? undefined : "_blank"}
+                      rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                      className="inline-flex p-2.5 rounded-xl border border-border bg-card hover:text-[#00E5FF] hover:border-[#00E5FF]/50 hover:shadow-[0_0_20px_-8px_rgba(0,229,255,0.5)] transition-all duration-200 text-muted"
+                      aria-label={link.platform}
+                      title={link.platform}
+                    >
+                      {getIcon(link.icon || link.platform)}
+                    </a>
+                  </Magnetic>
                 ))}
               </div>
             </div>
           </div>
 
-          {/* Bottom bar */}
           <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-muted">
-            <p>© {new Date().getFullYear()} {BRAND_NAME} All rights reserved.</p>
+            <p>© {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.</p>
             <div className="flex items-center gap-2 font-mono">
               <Code2 className="w-3.5 h-3.5 text-[#00E5FF]" />
               <span>Next.js App Router • Supabase</span>

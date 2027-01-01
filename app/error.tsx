@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect } from "react";
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { motion } from "framer-motion";
 import { AlertTriangle, RotateCcw, Home } from "lucide-react";
 import { MOTION_EASE } from "@/lib/motion";
@@ -45,13 +45,14 @@ export default function GlobalError({
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Try Again</span>
           </button>
-          <Link
+          <TransitionLink
             href="/"
+            transitionLabel="Home"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl border border-border bg-background-alt text-xs font-semibold text-foreground hover:border-[#00E5FF]/50 transition-colors"
           >
             <Home className="w-3.5 h-3.5" />
             <span>Home</span>
-          </Link>
+          </TransitionLink>
         </div>
       </motion.div>
     </div>

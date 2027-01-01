@@ -1,4 +1,4 @@
-export const BRAND_NAME = "Thirukailash.R.N.";
+export const BRAND_NAME = "R.N. THIRUKAILASH";
 export const BRAND_TAGLINE = "Discipline Beyond Code";
 export const BRAND_MONOGRAM = "RT";
 
@@ -47,7 +47,7 @@ export const DEFAULT_BRANDING: BrandingConfig = {
   logo_url: null,
   logo_storage_path: null,
   tagline: BRAND_TAGLINE,
-  footer_credit: `Designed & Engineered by ${BRAND_NAME} All rights reserved.`,
+  footer_credit: `Designed & Engineered by ${BRAND_NAME}. All rights reserved.`,
 };
 
 export const DEFAULT_ABOUT_CONTENT: AboutContentConfig = {

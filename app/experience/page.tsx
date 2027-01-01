@@ -1,6 +1,7 @@
 import React from "react";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { Reveal, TimelineSpine } from "@/components/motion/Reveal";
+import { SplitText } from "@/components/motion/PremiumFX";
 import { getExperiences } from "@/lib/db/queries";
 import {
   Briefcase,
@@ -24,7 +25,7 @@ export default async function ExperiencePage() {
             <span>Career & Community</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-foreground">
-            Professional Experience & Leadership
+            <SplitText text="Professional Experience & Leadership" mode="words" trigger="mount" delay={0.08} stagger={0.05} />
           </h1>
           <p className="text-base sm:text-lg text-muted leading-relaxed">
             Hands-on software development internships, engineering initiatives, and collegiate leadership commanding technical teams.

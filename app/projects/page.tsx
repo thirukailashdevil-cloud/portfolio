@@ -2,6 +2,7 @@ import React from "react";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { ProjectsExplorer } from "@/components/public/ProjectsExplorer";
 import { Reveal } from "@/components/motion/Reveal";
+import { SplitText } from "@/components/motion/PremiumFX";
 import { getProjects } from "@/lib/db/queries";
 import { Layers } from "lucide-react";
 
@@ -20,7 +21,7 @@ export default async function ProjectsPage() {
             <span>Complete Portfolio</span>
           </div>
           <h1 className="text-4xl sm:text-5xl font-black tracking-tight text-foreground">
-            Featured Projects & Systems
+            <SplitText text="Featured Projects & Systems" mode="words" trigger="mount" delay={0.08} stagger={0.05} />
           </h1>
           <p className="text-base sm:text-lg text-muted leading-relaxed">
             Exploration of my professional platforms and personal software initiatives. Each project reflects disciplined architecture, modern frameworks, and user-first engineering.

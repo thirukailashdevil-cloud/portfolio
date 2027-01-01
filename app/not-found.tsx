@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import Link from "next/link";
+import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { motion } from "framer-motion";
 import { ArrowLeft, Compass } from "lucide-react";
 import { MOTION_EASE } from "@/lib/motion";
@@ -29,13 +29,14 @@ export default function NotFound() {
             The page or project you are looking for does not exist or is no longer published.
           </p>
         </div>
-        <Link
+        <TransitionLink
           href="/"
+          transitionLabel="Home"
           className="inline-flex items-center gap-2 px-6 py-3 rounded-xl btn-electric text-xs font-bold"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Return Home</span>
-        </Link>
+        </TransitionLink>
       </motion.div>
     </div>
   );
