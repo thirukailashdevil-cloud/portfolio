@@ -1,5 +1,6 @@
 import React from "react";
 import { TransitionLink } from "@/components/motion/TransitionProvider";
+import { Magnetic } from "@/components/motion/PremiumFX";
 import { CountUpStat } from "@/components/motion/CountUpStat";
 import { PublicLayout } from "@/components/public/PublicLayout";
 import { Hero } from "@/components/public/Hero";
@@ -433,20 +434,24 @@ export default async function HomePage() {
                 </p>
 
                 <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-                  <TransitionLink
-                    href="/contact"
-                    transitionLabel="Contact"
-                    className="inline-block px-6 py-3 rounded-xl btn-electric font-semibold text-sm hover:-translate-y-0.5 active:translate-y-0"
-                  >
-                    Start a Conversation
-                  </TransitionLink>
-                  <TransitionLink
-                    href="/resume"
-                    transitionLabel="Resume"
-                    className="inline-block px-6 py-3 rounded-xl border border-white/15 bg-black/50 text-white font-semibold text-sm hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-all duration-200 hover:-translate-y-0.5 backdrop-blur-md"
-                  >
-                    Download Resume (PDF)
-                  </TransitionLink>
+                  <Magnetic strength={0.2}>
+                    <TransitionLink
+                      href="/contact"
+                      transitionLabel="Contact"
+                      className="inline-block px-6 py-3 rounded-xl btn-electric font-semibold text-sm hover:-translate-y-0.5 active:translate-y-0"
+                    >
+                      Start a Conversation
+                    </TransitionLink>
+                  </Magnetic>
+                  <Magnetic strength={0.18}>
+                    <TransitionLink
+                      href="/resume"
+                      transitionLabel="Resume"
+                      className="inline-block px-6 py-3 rounded-xl border border-white/15 bg-black/50 text-white font-semibold text-sm hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-all duration-200 hover:-translate-y-0.5 backdrop-blur-md"
+                    >
+                      Download Resume (PDF)
+                    </TransitionLink>
+                  </Magnetic>
                 </div>
               </div>
             </Reveal>

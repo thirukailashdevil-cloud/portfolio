@@ -7,7 +7,7 @@ import { BRAND_NAME } from "@/lib/branding";
 
 interface RTLogoProps {
   className?: string;
-  size?: "sm" | "md" | "lg" | "header";
+  size?: "sm" | "md" | "lg";
   href?: string;
   showWordmark?: boolean;
   wordmarkOverride?: string;
@@ -33,34 +33,32 @@ export function RTLogo({
   const sizeClasses = {
     sm: "w-8 h-8 text-xs",
     md: "w-10 h-10 text-sm",
-    lg: "w-14 h-14 sm:w-16 sm:h-16 text-lg sm:text-xl",
-    header: "h-[44px] sm:h-[48px] min-w-[44px] sm:min-w-[104px] max-w-[110px] px-3 text-lg sm:text-xl",
+    lg: "w-14 h-14 text-lg",
   };
 
   const imgSizeClasses = {
     sm: "h-8 max-w-[110px]",
-    md: "h-10 max-w-[150px]",
-    lg: "h-14 sm:h-16 max-w-[210px]",
-    header: "h-[42px] sm:h-[48px] w-auto max-w-[96px] sm:max-w-[110px]",
+    md: "h-10 max-w-[140px]",
+    lg: "h-14 max-w-[180px]",
   };
 
   const showImage = Boolean(effectiveLogoUrl && failedUrl !== effectiveLogoUrl);
 
   const logoMark = showImage ? (
     <div
-      className={`relative inline-flex items-center justify-center shrink-0 transition-transform duration-200 group-hover:scale-105 ${className}`}
+      className={`relative inline-flex items-center justify-center rounded-xl shrink-0 transition-transform duration-200 group-hover:scale-105 ${className}`}
     >
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
         src={effectiveLogoUrl!}
         alt={`${displayName} logo`}
         onError={() => setFailedUrl(effectiveLogoUrl)}
-        className={`${imgSizeClasses[size]} w-auto object-contain select-none`}
+        className={`${imgSizeClasses[size]} w-auto object-contain rounded-lg select-none`}
       />
     </div>
   ) : (
     <div
-      className={`relative inline-flex items-center justify-center font-bold tracking-tight rounded-xl bg-gradient-to-br from-[#0066FF] to-[#00E5FF] p-[1.5px] shadow-[0_0_24px_-6px_rgba(0,102,255,0.7)] transition-transform duration-200 group-hover:scale-105 shrink-0 ${className}`}
+      className={`relative inline-flex items-center justify-center font-bold tracking-tight rounded-xl bg-gradient-to-br from-[#0066FF] to-[#00E5FF] p-[1.5px] shadow-[0_0_20px_-6px_rgba(0,102,255,0.65)] transition-transform duration-200 group-hover:scale-105 shrink-0 ${className}`}
     >
       <div
         className={`${sizeClasses[size]} flex items-center justify-center rounded-[10px] bg-black text-white font-mono font-black select-none border border-white/10`}
@@ -94,8 +92,7 @@ export function RTLogo({
     return (
       <TransitionLink
         href={href}
-        aria-label={displayName}
-        className="inline-flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] rounded-xl shrink-0"
+        className="inline-flex items-center gap-3 group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF] rounded-xl"
       >
         {logoMark}
         {showWordmark && (

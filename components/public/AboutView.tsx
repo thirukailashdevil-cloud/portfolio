@@ -2,7 +2,7 @@
 
 import React from "react";
 import { TransitionLink } from "@/components/motion/TransitionProvider";
-import { SplitText } from "@/components/motion/PremiumFX";
+import { SplitText, Magnetic } from "@/components/motion/PremiumFX";
 import Image from "next/image";
 import type { Profile, Education } from "@/lib/db/types";
 import type { AboutContentConfig, AboutPillar } from "@/lib/branding";
@@ -295,14 +295,16 @@ export function AboutView({
             <ArrowRight className="w-4 h-4" />
           </span>
         ) : (
-          <TransitionLink
-            href="/contact"
-            transitionLabel="Contact"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl btn-electric font-semibold text-xs hover:-translate-y-0.5 group"
-          >
-            <span>Reach Out Directly</span>
-            <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
-          </TransitionLink>
+          <Magnetic strength={0.2}>
+            <TransitionLink
+              href="/contact"
+              transitionLabel="Contact"
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl btn-electric font-semibold text-xs hover:-translate-y-0.5 group"
+            >
+              <span>Reach Out Directly</span>
+              <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
+            </TransitionLink>
+          </Magnetic>
         )}
       </Reveal>
     </div>
