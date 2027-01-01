@@ -1,6 +1,6 @@
 import React from "react";
 import { TransitionLink } from "@/components/motion/TransitionProvider";
-import { SplitText, Magnetic } from "@/components/motion/PremiumFX";
+import { SplitText } from "@/components/motion/PremiumFX";
 import Image from "next/image";
 import { notFound } from "next/navigation";
 import { PublicLayout } from "@/components/public/PublicLayout";
@@ -215,15 +215,13 @@ export default async function ProjectDetailPage({
             <span className="animated-underline">Explore Other Projects</span>
           </TransitionLink>
 
-          <Magnetic strength={0.2}>
-            <TransitionLink
-              href="/contact"
-              transitionLabel="Contact"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl btn-electric text-xs font-semibold hover:-translate-y-0.5"
-            >
-              <span>Inquire About Similar Work</span>
-            </TransitionLink>
-          </Magnetic>
+          <TransitionLink
+            href="/contact"
+            transitionLabel="Contact"
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl btn-electric text-xs font-semibold hover:-translate-y-0.5"
+          >
+            <span>Inquire About Similar Work</span>
+          </TransitionLink>
         </Reveal>
       </div>
     </PublicLayout>

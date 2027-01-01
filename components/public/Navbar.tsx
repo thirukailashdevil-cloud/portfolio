@@ -7,7 +7,6 @@ import { RTLogo } from "@/components/ui/RTLogo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { TransitionLink } from "@/components/motion/TransitionProvider";
 import { useSmoothScroll } from "@/components/motion/SmoothScroll";
-import { Magnetic } from "@/components/motion/PremiumFX";
 import { MOTION_EASE, MOTION_SPRING } from "@/lib/motion";
 import { BRAND_NAME } from "@/lib/branding";
 import type { SocialLink } from "@/lib/db/types";
@@ -91,13 +90,14 @@ export function Navbar({
         transition={{ duration: 0.45, ease: MOTION_EASE.out }}
         className={`fixed top-0 left-0 right-0 z-[70] transition-all duration-300 ${
           scrolled || menuOpen
-            ? "bg-background/85 backdrop-blur-2xl border-b border-border shadow-[0_10px_40px_-20px_rgba(0,102,255,0.28)] py-3"
-            : "bg-transparent py-5"
+            ? "bg-background/88 backdrop-blur-2xl border-b border-border shadow-[0_10px_40px_-20px_rgba(0,102,255,0.28)] py-2.5 sm:py-3"
+            : "bg-transparent py-3.5 sm:py-4"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="flex items-center justify-between gap-4">
-            <RTLogo href="/" />
+            {/* Enlarged Logo Only — no duplicate text beside it */}
+            <RTLogo href="/" size="header" showWordmark={false} />
 
             {/* Desktop quick nav pill */}
             <nav
@@ -139,16 +139,14 @@ export function Navbar({
             <div className="flex items-center gap-2.5 sm:gap-3">
               <ThemeToggle />
 
-              <Magnetic strength={0.18} className="hidden sm:inline-block">
-                <TransitionLink
-                  href="/contact"
-                  transitionLabel="Contact"
-                  className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl btn-electric hover:-translate-y-0.5 active:translate-y-0 group"
-                >
-                  <span>Get in Touch</span>
-                  <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </TransitionLink>
-              </Magnetic>
+              <TransitionLink
+                href="/contact"
+                transitionLabel="Contact"
+                className="hidden sm:inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl btn-electric hover:-translate-y-0.5 active:translate-y-0 group"
+              >
+                <span>Get in Touch</span>
+                <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </TransitionLink>
 
               {/* Animated Morphing Hamburger Button (opens full-screen overlay) */}
               <button
@@ -201,7 +199,7 @@ export function Navbar({
             animate={{ clipPath: "inset(0% 0% 0% 0%)", opacity: 1 }}
             exit={{ clipPath: "inset(0% 0% 100% 0%)", opacity: 0.8 }}
             transition={{ duration: 0.48, ease: MOTION_EASE.inOut }}
-            className="fixed inset-0 z-[65] bg-black/97 backdrop-blur-2xl pt-24 pb-10 px-6 sm:px-10 lg:px-16 overflow-y-auto flex flex-col justify-between"
+            className="fixed inset-0 z-[65] bg-black/97 backdrop-blur-2xl pt-28 sm:pt-32 pb-10 px-6 sm:px-10 lg:px-16 overflow-y-auto flex flex-col justify-between"
             role="dialog"
             aria-modal="true"
             aria-label="Full screen navigation"

@@ -1,9 +1,8 @@
 import React from "react";
 import { RTLogo } from "@/components/ui/RTLogo";
 import { TransitionLink } from "@/components/motion/TransitionProvider";
-import { Magnetic } from "@/components/motion/PremiumFX";
-import { SocialLink } from "@/lib/db/types";
 import { Reveal } from "@/components/motion/Reveal";
+import { SocialLink } from "@/lib/db/types";
 import { BRAND_NAME } from "@/lib/branding";
 import {
   Github,
@@ -107,18 +106,17 @@ export function Footer({
 
               <div className="flex flex-wrap gap-2 pt-2">
                 {socialLinks.map((link) => (
-                  <Magnetic key={link.id} strength={0.22}>
-                    <a
-                      href={link.url}
-                      target={link.url.startsWith("mailto:") ? undefined : "_blank"}
-                      rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
-                      className="inline-flex p-2.5 rounded-xl border border-border bg-card hover:text-[#00E5FF] hover:border-[#00E5FF]/50 hover:shadow-[0_0_20px_-8px_rgba(0,229,255,0.5)] transition-all duration-200 text-muted"
-                      aria-label={link.platform}
-                      title={link.platform}
-                    >
-                      {getIcon(link.icon || link.platform)}
-                    </a>
-                  </Magnetic>
+                  <a
+                    key={link.id}
+                    href={link.url}
+                    target={link.url.startsWith("mailto:") ? undefined : "_blank"}
+                    rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
+                    className="inline-flex p-2.5 rounded-xl border border-border bg-card hover:text-[#00E5FF] hover:border-[#00E5FF]/50 hover:-translate-y-0.5 hover:shadow-[0_0_20px_-8px_rgba(0,229,255,0.5)] transition-all duration-200 text-muted"
+                    aria-label={link.platform}
+                    title={link.platform}
+                  >
+                    {getIcon(link.icon || link.platform)}
+                  </a>
                 ))}
               </div>
             </div>

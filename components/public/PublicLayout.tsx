@@ -4,7 +4,7 @@ import { Footer } from "@/components/public/Footer";
 import { ScrollProgressBar, BackToTop } from "@/components/motion/ScrollChrome";
 import { RouteTransition } from "@/components/motion/RouteTransition";
 import { SmoothScroll } from "@/components/motion/SmoothScroll";
-import { AmbientParallaxBg, CustomCursor } from "@/components/motion/PremiumFX";
+import { AmbientParallaxBg } from "@/components/motion/PremiumFX";
 import { getSocialLinks, getSiteSettings, getProfile } from "@/lib/db/queries";
 import { isSupabaseConfigured } from "@/lib/env";
 import { AlertTriangle } from "lucide-react";
@@ -22,7 +22,6 @@ export async function PublicLayout({ children }: { children: React.ReactNode }) 
     <SmoothScroll>
       <div className="flex flex-col min-h-screen relative">
         <AmbientParallaxBg />
-        <CustomCursor />
         <ScrollProgressBar />
         <Navbar
           socialLinks={socialLinks}
@@ -30,7 +29,7 @@ export async function PublicLayout({ children }: { children: React.ReactNode }) 
           location={profile.location}
           tagline={profile.brand_statement}
         />
-        <main className="flex-1 pt-24 sm:pt-28 pb-16 relative z-10">
+        <main className="flex-1 pt-28 sm:pt-32 lg:pt-36 pb-16 relative z-10">
           {!configured && (
             <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mb-6">
               <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-300 flex items-center gap-2.5">
