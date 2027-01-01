@@ -34,14 +34,14 @@ export function RTLogo({
     sm: "w-8 h-8 text-xs",
     md: "w-10 h-10 text-sm",
     lg: "w-14 h-14 sm:w-16 sm:h-16 text-lg sm:text-xl",
-    header: "w-12 h-12 sm:w-14 sm:h-14 lg:w-[60px] lg:h-[60px] text-lg sm:text-xl lg:text-2xl",
+    header: "h-[44px] sm:h-[48px] min-w-[44px] sm:min-w-[104px] max-w-[110px] px-3 text-lg sm:text-xl",
   };
 
   const imgSizeClasses = {
     sm: "h-8 max-w-[110px]",
     md: "h-10 max-w-[150px]",
     lg: "h-14 sm:h-16 max-w-[210px]",
-    header: "h-12 sm:h-14 lg:h-[60px] max-w-[180px] sm:max-w-[220px] lg:max-w-[260px]",
+    header: "h-[42px] sm:h-[48px] w-auto max-w-[96px] sm:max-w-[110px]",
   };
 
   const showImage = Boolean(effectiveLogoUrl && failedUrl !== effectiveLogoUrl);
