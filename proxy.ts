@@ -14,6 +14,7 @@ const STATIC_EXT_REGEX =
 
 const ADMIN_CLEAN_PATHS = new Set([
   "/dashboard",
+  "/home",
   "/profile",
   "/projects",
   "/skills",
@@ -101,6 +102,7 @@ export async function proxy(request: NextRequest) {
     // Send public-only portfolio pages to the public hostname
     if (
       pathname === "/about" ||
+      pathname === "/gallery" ||
       pathname === "/contact" ||
       pathname.startsWith("/projects/")
     ) {

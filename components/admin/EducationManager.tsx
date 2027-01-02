@@ -116,6 +116,9 @@ export function EducationManager({ initialEducation }: { initialEducation: Educa
                   <Building2 className="w-3.5 h-3.5" />
                   <span>{edu.institution}</span>
                 </p>
+                {edu.department && (
+                  <p className="text-[11px] font-mono text-muted">{edu.department}</p>
+                )}
                 {edu.description && (
                   <p className="text-xs text-muted max-w-2xl leading-relaxed">
                     {edu.description}
@@ -188,6 +191,33 @@ export function EducationManager({ initialEducation }: { initialEducation: Educa
                 onChange={(e) => setEditingEdu({ ...editingEdu, institution: e.target.value })}
                 className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
               />
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-semibold text-foreground">Department (Optional)</label>
+                <input
+                  type="text"
+                  value={editingEdu.department || ""}
+                  onChange={(e) => setEditingEdu({ ...editingEdu, department: e.target.value })}
+                  placeholder="e.g. Department of Computer Applications"
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">Display Order</label>
+                <input
+                  type="number"
+                  value={editingEdu.display_order ?? 0}
+                  onChange={(e) =>
+                    setEditingEdu({
+                      ...editingEdu,
+                      display_order: parseInt(e.target.value, 10) || 0,
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
+                />
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">

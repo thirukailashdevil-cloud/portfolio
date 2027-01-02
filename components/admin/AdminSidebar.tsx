@@ -9,9 +9,11 @@ import { logoutAdminAction } from "@/lib/actions/auth";
 import { MOTION_EASE } from "@/lib/motion";
 import {
   LayoutDashboard,
+  Home,
   User,
   Info,
   FolderGit2,
+  Images,
   Code2,
   Briefcase,
   GraduationCap,
@@ -28,17 +30,19 @@ import {
 } from "lucide-react";
 
 const ADMIN_NAV = [
-  { name: "Home", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "Dashboard", href: "/admin/dashboard", icon: LayoutDashboard },
+  { name: "Home", href: "/admin/home", icon: Home },
   { name: "About Me", href: "/admin/about", icon: Info },
-  { name: "Profile", href: "/admin/profile", icon: User },
   { name: "Projects", href: "/admin/projects", icon: FolderGit2 },
+  { name: "Gallery", href: "/admin/gallery", icon: Images },
   { name: "Skills", href: "/admin/skills", icon: Code2 },
+  { name: "Resume", href: "/admin/resume", icon: FileText },
   { name: "Experience", href: "/admin/experience", icon: Briefcase },
   { name: "Education", href: "/admin/education", icon: GraduationCap },
   { name: "Achievements", href: "/admin/achievements", icon: Award },
-  { name: "Resume", href: "/admin/resume", icon: FileText },
   { name: "Messages", href: "/admin/messages", icon: Mail },
   { name: "Social Links", href: "/admin/social-links", icon: Share2 },
+  { name: "Profile", href: "/admin/profile", icon: User },
   { name: "Website Settings", href: "/admin/website-settings", icon: Settings },
   { name: "Activity Logs", href: "/admin/activity-logs", icon: History },
 ];

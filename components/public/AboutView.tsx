@@ -76,11 +76,11 @@ export function AboutView({
       {/* Profile Portrait + Narrative & Highlights */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
         <Reveal className="md:col-span-2 space-y-6 text-foreground/90 leading-relaxed text-base">
-          {profile.avatar_url && (
+          {(about.portrait_url || profile.avatar_url) && (
             <div className="flex items-center gap-5 p-4 rounded-2xl border border-border bg-card">
               <div className="relative w-20 h-20 rounded-2xl overflow-hidden border border-[#00E5FF]/30 bg-black shrink-0">
                 <Image
-                  src={profile.avatar_url}
+                  src={about.portrait_url || profile.avatar_url!}
                   alt={profile.full_name}
                   fill
                   className="object-cover"
@@ -226,6 +226,11 @@ export function AboutView({
                           <Building2 className="w-4 h-4 text-[#0066FF]" />
                           <span>{edu.institution}</span>
                         </p>
+                        {edu.department && (
+                          <p className="text-xs font-mono text-muted mt-0.5">
+                            {edu.department}
+                          </p>
+                        )}
                       </div>
 
                       <div className="text-xs font-mono text-muted flex items-center gap-1 self-start sm:self-auto">

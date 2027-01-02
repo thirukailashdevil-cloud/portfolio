@@ -94,11 +94,11 @@ export function SettingsManager({ initialSettings }: { initialSettings: Record<s
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div className="space-y-1.5 sm:col-span-2">
                 <p className="text-[11px] font-mono text-muted">
-                  To upload, replace, or remove the website logo image, use the{" "}
-                  <a href="/admin/dashboard" className="text-[#00E5FF] hover:underline font-semibold">
-                    Edit Logo
-                  </a>{" "}
-                  control in the Admin Home tab.
+                  To upload, replace, or remove the website logo image, open the dedicated{" "}
+                  <a href="/admin/home" className="text-[#00E5FF] hover:underline font-semibold">
+                    Home &amp; Logo Editor
+                  </a>
+                  .
                 </p>
               </div>
               <div className="space-y-1.5">
@@ -276,6 +276,21 @@ export function SettingsManager({ initialSettings }: { initialSettings: Record<s
                   className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
                 />
               </div>
+
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-semibold text-foreground">Contact Button Label</label>
+                <input
+                  type="text"
+                  value={settings.hero?.cta_contact_label || "Get in Touch"}
+                  onChange={(e) =>
+                    setSettings({
+                      ...settings,
+                      hero: { ...settings.hero, cta_contact_label: e.target.value },
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
+                />
+              </div>
             </div>
 
             <div className="flex justify-end pt-4 border-t border-border">
@@ -301,43 +316,115 @@ export function SettingsManager({ initialSettings }: { initialSettings: Record<s
             transition={{ duration: 0.2, ease: MOTION_EASE.snappy }}
             className="p-6 rounded-2xl border border-border bg-card space-y-5"
           >
-            <h3 className="font-bold text-base text-foreground">Section Visibility</h3>
+            <h3 className="font-bold text-base text-foreground">Section Visibility, Headings & Order</h3>
 
             {Object.keys(settings.sections || {}).length > 0 ? (
               <div className="space-y-3">
-                {Object.entries(settings.sections || {}).map(([secKey, secVal]: [string, any]) => (
-                  <div
-                    key={secKey}
-                    className="p-4 rounded-xl border border-border bg-muted-background/30 flex items-center justify-between gap-4"
-                  >
-                    <div>
-                      <h4 className="font-bold text-xs capitalize text-foreground">
-                        {secVal.title || secKey}
-                      </h4>
-                      <p className="text-[11px] text-muted">
-                        {secVal.subtitle || "Homepage section"}
-                      </p>
-                    </div>
+                {Object.entries(settings.sections || {})
+                  .sort(([, a]: [string, any], [, b]: [string, any]) => (a?.order ?? 99) - (b?.order ?? 99))
+                  .map(([secKey, secVal]: [string, any]) => (
+                    <div
+                      key={secKey}
+                      className="p-4 rounded-xl border border-border bg-muted-background/30 space-y-3"
+                    >
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div className="flex items-center gap-2">
+                          <span className="px-2 py-0.5 rounded-md bg-background border border-border font-mono text-[10px] text-[#00E5FF]">
+                            {secKey}
+                          </span>
+                          <span className="font-bold text-xs capitalize text-foreground">
+                            {secVal.title || secKey}
+                          </span>
+                        </div>
 
-                    <label className="flex items-center gap-2 text-xs font-semibold text-foreground">
-                      <input
-                        type="checkbox"
-                        checked={secVal.enabled ?? true}
-                        onChange={(e) =>
-                          setSettings({
-                            ...settings,
-                            sections: {
-                              ...settings.sections,
-                              [secKey]: { ...secVal, enabled: e.target.checked },
-                            },
-                          })
-                        }
-                        className="rounded border-border text-primary"
-                      />
-                      <span>Enabled</span>
-                    </label>
-                  </div>
-                ))}
+                        <div className="flex items-center gap-4">
+                          <label className="flex items-center gap-1.5 text-[11px] font-mono text-muted">
+                            <span>Order</span>
+                            <input
+                              type="number"
+                              min={1}
+                              max={99}
+                              value={secVal.order ?? 1}
+                              onChange={(e) =>
+                                setSettings({
+                                  ...settings,
+                                  sections: {
+                                    ...settings.sections,
+                                    [secKey]: {
+                                      ...secVal,
+                                      order: parseInt(e.target.value, 10) || 1,
+                                    },
+                                  },
+                                })
+                              }
+                              className="w-16 px-2 py-1 rounded-lg border border-border bg-background text-xs text-foreground"
+                            />
+                          </label>
+
+                          <label className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                            <input
+                              type="checkbox"
+                              checked={secVal.enabled ?? true}
+                              onChange={(e) =>
+                                setSettings({
+                                  ...settings,
+                                  sections: {
+                                    ...settings.sections,
+                                    [secKey]: { ...secVal, enabled: e.target.checked },
+                                  },
+                                })
+                              }
+                              className="rounded border-border text-primary"
+                            />
+                            <span>Enabled</span>
+                          </label>
+                        </div>
+                      </div>
+
+                      {secKey !== "hero" && (
+                        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-mono uppercase text-muted">
+                              Section Heading
+                            </label>
+                            <input
+                              type="text"
+                              value={secVal.title || ""}
+                              onChange={(e) =>
+                                setSettings({
+                                  ...settings,
+                                  sections: {
+                                    ...settings.sections,
+                                    [secKey]: { ...secVal, title: e.target.value },
+                                  },
+                                })
+                              }
+                              className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs text-foreground"
+                            />
+                          </div>
+                          <div className="space-y-1">
+                            <label className="text-[10px] font-mono uppercase text-muted">
+                              Subtitle
+                            </label>
+                            <input
+                              type="text"
+                              value={secVal.subtitle || ""}
+                              onChange={(e) =>
+                                setSettings({
+                                  ...settings,
+                                  sections: {
+                                    ...settings.sections,
+                                    [secKey]: { ...secVal, subtitle: e.target.value },
+                                  },
+                                })
+                              }
+                              className="w-full px-3 py-1.5 rounded-lg border border-border bg-background text-xs text-foreground"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
               </div>
             ) : (
               <p className="text-xs text-muted py-6 text-center">

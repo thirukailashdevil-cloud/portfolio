@@ -2,6 +2,7 @@
 
 import { requireAdmin, logAdminActivity } from "@/lib/supabase/admin";
 import { isValidUuid, sanitizeUrl } from "@/lib/env";
+import { extractPublicStoragePath } from "@/lib/storage/upload";
 import { revalidatePath } from "next/cache";
 import type { Resume, ActionResult } from "@/lib/db/types";
 
@@ -121,8 +122,24 @@ export async function deleteResumeAction(id: string): Promise<ActionResult> {
   if (!isValidUuid(id)) return { success: false, error: "Invalid resume ID." };
 
   try {
+    const { data: existing } = await auth.supabase
+      .from("resumes")
+      .select("file_url")
+      .eq("id", id)
+      .maybeSingle();
+
     const { error } = await auth.supabase.from("resumes").delete().eq("id", id);
     if (error) return { success: false, error: error.message };
+
+    const storagePath = extractPublicStoragePath(existing?.file_url);
+    if (storagePath && storagePath.startsWith("resumes/")) {
+      const { error: removeErr } = await auth.supabase.storage
+        .from("portfolio-public")
+        .remove([storagePath]);
+      if (removeErr) {
+        console.warn("[resume] Storage cleanup skipped:", removeErr.message);
+      }
+    }
 
     await logAdminActivity(auth.supabase, auth.user.id, "DELETE", "resume", id);
 

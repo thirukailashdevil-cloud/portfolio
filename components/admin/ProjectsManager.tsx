@@ -415,6 +415,20 @@ export function ProjectsManager({
                         className="hidden"
                       />
                     </label>
+                    {editingProject.cover_image_url && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingProject((prev) =>
+                            prev ? { ...prev, cover_image_url: null } : prev
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs font-semibold text-rose-400 hover:bg-rose-500/20"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Remove Cover</span>
+                      </button>
+                    )}
                   </div>
                 </div>
               </div>

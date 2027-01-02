@@ -4,7 +4,7 @@ import { requireAdmin, logAdminActivity } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
 import type { ActionResult } from "@/lib/db/types";
 
-const ALLOWED_SETTING_KEYS = ["branding", "about", "theme", "hero", "sections", "seo"] as const;
+const ALLOWED_SETTING_KEYS = ["branding", "about", "gallery", "theme", "hero", "sections", "seo"] as const;
 
 export async function updateSiteSettingsAction(
   key: string,

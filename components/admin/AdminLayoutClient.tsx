@@ -35,11 +35,15 @@ export function AdminLayoutClient({
     const clean = pathname.replace(/^\/admin/, "");
     switch (clean) {
       case "/dashboard":
-        return { title: "Home & Branding Overview", subtitle: "Live Supabase Telemetry & Logo Control" };
+        return { title: "Dashboard Overview", subtitle: "Live Supabase Telemetry & Quick Shortcuts" };
+      case "/home":
+        return { title: "Home Page & Hero Editor", subtitle: "Logo, greeting, name, hero pills, info cards & portrait" };
       case "/about":
-        return { title: "About Me Management", subtitle: "Biography, strengths, highlights, visibility & live preview" };
+        return { title: "About Me Management", subtitle: "Independent biography, portrait, strengths, highlights & preview" };
+      case "/gallery":
+        return { title: "Gallery & Collections", subtitle: "Homepage banner settings and curated media browser" };
       case "/profile":
-        return { title: "Profile Management", subtitle: "Personal brand, bio, and credentials" };
+        return { title: "Profile Management", subtitle: "Core personal identity record" };
       case "/projects":
         return { title: "Projects Management", subtitle: "Curate professional & personal showcases" };
       case "/skills":

@@ -7,7 +7,6 @@ import {
   getAdminMessages,
 } from "@/lib/db/admin-queries";
 import { AdminErrorState } from "@/components/admin/AdminFeedback";
-import { LogoEditorCard } from "@/components/admin/LogoEditorCard";
 import { CountUpStat } from "@/components/motion/CountUpStat";
 import { getPublicSiteUrl } from "@/lib/env";
 import {
@@ -21,7 +20,8 @@ import {
   ArrowUpRight,
   Eye,
   FileText,
-  User,
+  Home,
+  Images,
   Info,
   Settings,
 } from "lucide-react";
@@ -115,10 +115,17 @@ export default async function AdminDashboardPage() {
 
         <div className="flex flex-wrap items-center gap-2 shrink-0">
           <Link
-            href="/admin/about"
+            href="/admin/home"
             className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl btn-electric font-semibold text-xs"
           >
-            <Info className="w-4 h-4" />
+            <Home className="w-4 h-4" />
+            <span>Edit Home &amp; Logo</span>
+          </Link>
+          <Link
+            href="/admin/about"
+            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-black/50 text-white font-semibold text-xs hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-colors"
+          >
+            <Info className="w-4 h-4 text-[#00E5FF]" />
             <span>Edit About Me</span>
           </Link>
           <Link
@@ -128,18 +135,8 @@ export default async function AdminDashboardPage() {
             <Plus className="w-4 h-4" />
             <span>Projects</span>
           </Link>
-          <Link
-            href="/admin/profile"
-            className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl border border-white/15 bg-black/50 text-white font-semibold text-xs hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-colors"
-          >
-            <User className="w-4 h-4 text-[#00E5FF]" />
-            <span>Profile</span>
-          </Link>
         </div>
       </div>
-
-      {/* Website Branding & Edit Logo Control (Home Tab) */}
-      <LogoEditorCard />
 
       {statsRes.status === "error" && (
         <AdminErrorState
@@ -258,11 +255,25 @@ export default async function AdminDashboardPage() {
             <h3 className="font-bold text-base text-foreground">Quick Shortcuts</h3>
             <div className="grid grid-cols-2 gap-2.5">
               <Link
+                href="/admin/home"
+                className="p-3 rounded-xl border border-border bg-background-alt hover:border-[#00E5FF]/50 transition-colors text-center space-y-1.5"
+              >
+                <Home className="w-4 h-4 text-[#00E5FF] mx-auto" />
+                <span className="text-xs font-semibold block text-foreground">Home &amp; Logo</span>
+              </Link>
+              <Link
                 href="/admin/about"
                 className="p-3 rounded-xl border border-border bg-background-alt hover:border-[#00E5FF]/50 transition-colors text-center space-y-1.5"
               >
-                <Info className="w-4 h-4 text-[#00E5FF] mx-auto" />
+                <Info className="w-4 h-4 text-[#0066FF] mx-auto" />
                 <span className="text-xs font-semibold block text-foreground">About Me</span>
+              </Link>
+              <Link
+                href="/admin/gallery"
+                className="p-3 rounded-xl border border-border bg-background-alt hover:border-[#00E5FF]/50 transition-colors text-center space-y-1.5"
+              >
+                <Images className="w-4 h-4 text-[#00E5FF] mx-auto" />
+                <span className="text-xs font-semibold block text-foreground">Gallery</span>
               </Link>
               <Link
                 href="/admin/projects"

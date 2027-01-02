@@ -29,6 +29,7 @@ export interface AboutContentConfig {
   headline: string;
   subtitle: string;
   narrative_heading: string;
+  portrait_url: string | null;
   secondary_paragraphs: string[];
   highlights: AboutHighlight[];
   interests: string[];
@@ -40,6 +41,26 @@ export interface AboutContentConfig {
   is_visible: boolean;
   display_order: number;
 }
+
+export interface GallerySettingsConfig {
+  heading_prefix: string;
+  heading_accent: string;
+  banner_title: string;
+  button_label: string;
+  cover_image_url: string | null;
+  is_visible: boolean;
+  display_order: number;
+}
+
+export const DEFAULT_GALLERY_SETTINGS: GallerySettingsConfig = {
+  heading_prefix: "My",
+  heading_accent: "Gallery",
+  banner_title: "A Journey Captured in Frames",
+  button_label: "View My Gallery",
+  cover_image_url: null,
+  is_visible: true,
+  display_order: 3.1,
+};
 
 export const DEFAULT_BRANDING: BrandingConfig = {
   site_name: BRAND_NAME,
@@ -54,6 +75,7 @@ export const DEFAULT_ABOUT_CONTENT: AboutContentConfig = {
   headline: "About Me",
   subtitle: "The union of martial arts rigor and software engineering excellence.",
   narrative_heading: "Engineering with Focus and Intent",
+  portrait_url: null,
   secondary_paragraphs: [
     "Beyond the terminal, I am a 1st Dan Black Belt in International Shorin-Ryu Karate and a two-time State Championship Winner. The daily discipline required to perfect complex Katas and withstand tactical sparring directly translates into the way I write code: clean, structured, thoroughly tested, and resilient against edge cases.",
     "Whether architecting full-stack web applications with Next.js and Supabase, optimizing relational database schemas, or designing responsive interfaces with Tailwind CSS, I approach every engineering sprint with relentless perseverance and an eagerness to master modern tools.",
@@ -219,6 +241,10 @@ export function resolveAboutContent(
       typeof raw?.narrative_heading === "string" && raw.narrative_heading.trim()
         ? raw.narrative_heading.trim()
         : DEFAULT_ABOUT_CONTENT.narrative_heading,
+    portrait_url:
+      typeof raw?.portrait_url === "string" && raw.portrait_url.trim()
+        ? raw.portrait_url.trim()
+        : null,
     secondary_paragraphs: safeStrings(
       raw?.secondary_paragraphs,
       DEFAULT_ABOUT_CONTENT.secondary_paragraphs
@@ -241,6 +267,46 @@ export function resolveAboutContent(
         : DEFAULT_ABOUT_CONTENT.cta_subtitle,
     is_visible: isVisible,
     display_order: displayOrder,
+  };
+}
+
+export function resolveGallerySettings(
+  raw?: Record<string, any> | null,
+  sectionMeta?: Record<string, any> | null
+): GallerySettingsConfig {
+  return {
+    heading_prefix:
+      typeof raw?.heading_prefix === "string" && raw.heading_prefix.trim()
+        ? raw.heading_prefix.trim()
+        : DEFAULT_GALLERY_SETTINGS.heading_prefix,
+    heading_accent:
+      typeof raw?.heading_accent === "string" && raw.heading_accent.trim()
+        ? raw.heading_accent.trim()
+        : DEFAULT_GALLERY_SETTINGS.heading_accent,
+    banner_title:
+      typeof raw?.banner_title === "string" && raw.banner_title.trim()
+        ? raw.banner_title.trim()
+        : DEFAULT_GALLERY_SETTINGS.banner_title,
+    button_label:
+      typeof raw?.button_label === "string" && raw.button_label.trim()
+        ? raw.button_label.trim()
+        : DEFAULT_GALLERY_SETTINGS.button_label,
+    cover_image_url:
+      typeof raw?.cover_image_url === "string" && raw.cover_image_url.trim()
+        ? raw.cover_image_url.trim()
+        : null,
+    is_visible:
+      typeof raw?.is_visible === "boolean"
+        ? raw.is_visible
+        : typeof sectionMeta?.enabled === "boolean"
+        ? sectionMeta.enabled
+        : DEFAULT_GALLERY_SETTINGS.is_visible,
+    display_order:
+      typeof raw?.display_order === "number" && Number.isFinite(raw.display_order)
+        ? raw.display_order
+        : typeof sectionMeta?.order === "number" && Number.isFinite(sectionMeta.order)
+        ? sectionMeta.order
+        : DEFAULT_GALLERY_SETTINGS.display_order,
   };
 }
 

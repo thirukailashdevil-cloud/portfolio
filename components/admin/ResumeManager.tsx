@@ -8,7 +8,7 @@ import {
   deleteResumeAction,
 } from "@/lib/actions/resume";
 import { uploadFileWithProgress } from "@/lib/storage/upload";
-import { AnimatedFeedback, UploadProgressBar } from "./AdminFeedback";
+import { AnimatedFeedback, AnimatedModal, UploadProgressBar } from "./AdminFeedback";
 import {
   FileText,
   Upload,
@@ -17,12 +17,16 @@ import {
   Trash2,
   Eye,
   Check,
+  Edit,
 } from "lucide-react";
 
 export function ResumeManager({ initialResumes }: { initialResumes: Resume[] }) {
   const [resumes, setResumes] = useState<Resume[]>(initialResumes);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
+  const [editingResume, setEditingResume] = useState<Partial<Resume> | null>(null);
+  const [savingMeta, setSavingMeta] = useState(false);
+  const [modalError, setModalError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
 
   const activeResume = resumes.find((r) => r.is_active) || null;
@@ -119,6 +123,36 @@ export function ResumeManager({ initialResumes }: { initialResumes: Resume[] }) 
       setFeedback({ type: "error", text: res.error || "Failed to delete resume version." });
     }
     setBusyId(null);
+  }
+
+  async function handleSaveMeta(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingResume?.id) return;
+
+    setSavingMeta(true);
+    setModalError(null);
+    setFeedback(null);
+
+    try {
+      const res = await upsertResumeAction(editingResume);
+      if (res.success && res.data) {
+        const saved = res.data;
+        setResumes((prev) =>
+          prev.map((r) => {
+            if (r.id === saved.id) return saved;
+            return saved.is_active ? { ...r, is_active: false } : r;
+          })
+        );
+        setEditingResume(null);
+        setFeedback({ type: "success", text: "Resume metadata updated." });
+      } else {
+        setModalError(res.error || "Failed to update resume metadata.");
+      }
+    } catch {
+      setModalError("Unexpected error saving resume metadata.");
+    } finally {
+      setSavingMeta(false);
+    }
   }
 
   return (
@@ -233,7 +267,16 @@ export function ResumeManager({ initialResumes }: { initialResumes: Resume[] }) 
                       <td className="px-4 py-3 font-mono font-bold text-foreground">
                         v{r.version}
                       </td>
-                      <td className="px-4 py-3 text-foreground font-semibold">{r.title}</td>
+                      <td className="px-4 py-3 text-foreground font-semibold">
+                        <div className="flex items-center gap-2">
+                          <span>{r.title}</span>
+                          {!r.is_visible && (
+                            <span className="px-1.5 py-0.5 rounded text-[9px] font-mono bg-muted-background text-muted border border-border">
+                              HIDDEN
+                            </span>
+                          )}
+                        </div>
+                      </td>
                       <td className="px-4 py-3 font-mono text-muted">{r.file_size || "PDF"}</td>
                       <td className="px-4 py-3">
                         {r.is_active ? (
@@ -253,6 +296,17 @@ export function ResumeManager({ initialResumes }: { initialResumes: Resume[] }) 
                       </td>
                       <td className="px-4 py-3 text-right">
                         <div className="flex items-center justify-end gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setModalError(null);
+                              setEditingResume(r);
+                            }}
+                            className="p-1.5 rounded-lg border border-border text-muted hover:text-primary"
+                            title="Edit Details"
+                          >
+                            <Edit className="w-3.5 h-3.5" />
+                          </button>
                           <a
                             href={r.file_url}
                             target="_blank"
@@ -287,6 +341,89 @@ export function ResumeManager({ initialResumes }: { initialResumes: Resume[] }) 
           )}
         </div>
       </div>
+
+      <AnimatedModal
+        open={Boolean(editingResume)}
+        onClose={() => setEditingResume(null)}
+        title="Edit Resume Details"
+        maxWidthClass="max-w-md"
+      >
+        {editingResume && (
+          <form onSubmit={handleSaveMeta} className="space-y-4">
+            <AnimatedFeedback
+              feedback={modalError ? { type: "error", text: modalError } : null}
+              onDismiss={() => setModalError(null)}
+            />
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">Title</label>
+              <input
+                type="text"
+                required
+                minLength={2}
+                maxLength={180}
+                value={editingResume.title || ""}
+                onChange={(e) => setEditingResume({ ...editingResume, title: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
+              />
+            </div>
+
+            <div className="space-y-1.5">
+              <label className="text-xs font-semibold text-foreground">Version Label</label>
+              <input
+                type="text"
+                required
+                value={editingResume.version || ""}
+                onChange={(e) => setEditingResume({ ...editingResume, version: e.target.value })}
+                className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
+              />
+            </div>
+
+            <div className="space-y-2 pt-1">
+              <label className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                <input
+                  type="checkbox"
+                  checked={editingResume.is_active ?? false}
+                  onChange={(e) =>
+                    setEditingResume({ ...editingResume, is_active: e.target.checked })
+                  }
+                  className="rounded border-border text-primary"
+                />
+                <span>Set as Active Public Resume</span>
+              </label>
+              <label className="flex items-center gap-2 text-xs font-semibold text-foreground">
+                <input
+                  type="checkbox"
+                  checked={editingResume.is_visible ?? true}
+                  onChange={(e) =>
+                    setEditingResume({ ...editingResume, is_visible: e.target.checked })
+                  }
+                  className="rounded border-border text-primary"
+                />
+                <span>Visible on Public Site</span>
+              </label>
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 border-t border-border">
+              <button
+                type="button"
+                onClick={() => setEditingResume(null)}
+                className="px-4 py-2 rounded-xl border border-border text-xs font-semibold text-muted"
+              >
+                Cancel
+              </button>
+              <button
+                type="submit"
+                disabled={savingMeta}
+                className="inline-flex items-center gap-2 px-5 py-2 rounded-xl bg-primary text-primary-foreground font-bold text-xs hover:bg-primary-hover disabled:opacity-50"
+              >
+                {savingMeta && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
+                <span>Save Details</span>
+              </button>
+            </div>
+          </form>
+        )}
+      </AnimatedModal>
     </div>
   );
 }

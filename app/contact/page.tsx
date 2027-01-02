@@ -29,7 +29,8 @@ export default async function ContactPage() {
     if (p.includes("linkedin")) return <Linkedin className="w-5 h-5" />;
     if (p.includes("instagram")) return <Instagram className="w-5 h-5" />;
     if (p.includes("facebook")) return <Facebook className="w-5 h-5" />;
-    return <Mail className="w-5 h-5" />;
+    if (p.includes("mail") || p.includes("email")) return <Mail className="w-5 h-5" />;
+    return <ExternalLink className="w-5 h-5" />;
   };
 
   return (

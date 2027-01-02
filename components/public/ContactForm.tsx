@@ -191,13 +191,13 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
         />
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
+      <div className="space-y-2.5 pt-1">
         <motion.button
           type="submit"
           disabled={loading}
-          whileHover={loading ? undefined : { y: -1 }}
-          whileTap={loading ? undefined : { scale: 0.98 }}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl btn-electric font-bold text-sm disabled:opacity-50 disabled:cursor-not-allowed group"
+          whileHover={loading ? undefined : { y: -1, scale: 1.01 }}
+          whileTap={loading ? undefined : { scale: 0.985 }}
+          className="w-full inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full btn-video-gradient font-bold text-sm disabled:opacity-50 disabled:cursor-not-allowed group"
         >
           {loading ? (
             <>
@@ -206,12 +206,12 @@ export function ContactForm({ fallbackEmail = "thirukailashdevil@gmail.com" }: {
             </>
           ) : (
             <>
-              <Send className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
               <span>Send Message</span>
+              <Send className="w-4 h-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
             </>
           )}
         </motion.button>
-        <p className="text-[11px] text-muted">
+        <p className="text-[11px] text-muted text-center">
           Messages are stored securely in the portfolio inbox for direct review.
         </p>
       </div>

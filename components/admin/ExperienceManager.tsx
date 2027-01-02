@@ -121,6 +121,11 @@ export function ExperienceManager({ initialExperiences }: { initialExperiences: 
                   <span>{exp.organization}</span>
                 </p>
                 <p className="text-xs text-muted max-w-2xl leading-relaxed">{exp.description}</p>
+                {exp.responsibilities && exp.responsibilities.length > 0 && (
+                  <p className="text-[11px] font-mono text-[#00E5FF]/85">
+                    {exp.responsibilities.length} key responsibilit{exp.responsibilities.length === 1 ? "y" : "ies"} • Order #{exp.display_order}
+                  </p>
+                )}
               </div>
 
               <div className="flex items-center gap-2 shrink-0">
@@ -230,6 +235,21 @@ export function ExperienceManager({ initialExperiences }: { initialExperiences: 
                   onChange={(e) => setEditingExp({ ...editingExp, end_date: e.target.value })}
                   placeholder="e.g. August 2026"
                   className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground disabled:opacity-50"
+                />
+              </div>
+
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">Display Order</label>
+                <input
+                  type="number"
+                  value={editingExp.display_order ?? 0}
+                  onChange={(e) =>
+                    setEditingExp({
+                      ...editingExp,
+                      display_order: parseInt(e.target.value, 10) || 0,
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
                 />
               </div>
 

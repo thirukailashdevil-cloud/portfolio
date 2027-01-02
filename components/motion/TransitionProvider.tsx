@@ -28,6 +28,7 @@ const ROUTE_LABELS: Record<string, string> = {
   "/": "HOME",
   "/about": "ABOUT ME",
   "/projects": "PROJECTS",
+  "/gallery": "GALLERY",
   "/skills": "SKILLS",
   "/experience": "EXPERIENCE",
   "/achievements": "ACHIEVEMENTS",
@@ -168,10 +169,10 @@ export function PageTransitionProvider({
             transition={{ duration: 0.44, ease: MOTION_EASE.inOut }}
             className="fixed inset-0 z-[110] bg-black flex flex-col items-center justify-center pointer-events-none will-change-transform"
           >
-            {/* Electric blue & cyan accent borders */}
-            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#0066FF] via-[#00E5FF] to-[#0066FF]" />
-            <div className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#0066FF] via-[#00E5FF] to-[#0066FF]" />
-            <div className="absolute w-[420px] h-[220px] rounded-full bg-[#0066FF]/15 blur-[100px]" />
+            {/* Cyan -> Electric Blue -> Violet accent borders */}
+            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6]" />
+            <div className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6]" />
+            <div className="absolute w-[440px] h-[220px] rounded-full bg-gradient-to-r from-[#00E5FF]/14 via-[#0066FF]/12 to-[#8B5CF6]/16 blur-[100px]" />
 
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -182,10 +183,10 @@ export function PageTransitionProvider({
               <span className="text-[10px] font-mono uppercase tracking-[0.35em] text-[#8B949E] block">
                 {BRAND_NAME}
               </span>
-              <span className="text-2xl sm:text-4xl font-black tracking-[0.16em] text-white block">
+              <span className="text-2xl sm:text-4xl font-black tracking-[0.16em] text-brand-gradient block">
                 {targetLabel}
               </span>
-              <div className="w-16 h-[2px] mx-auto bg-gradient-to-r from-[#0066FF] to-[#00E5FF] rounded-full" />
+              <div className="w-20 h-[2px] mx-auto bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6] rounded-full" />
             </motion.div>
           </motion.div>
         )}

@@ -10,9 +10,12 @@ import {
 import { revalidatePath } from "next/cache";
 import type { Profile, ActionResult } from "@/lib/db/types";
 
-const VALID_AVAILABILITY = ["available", "busy", "open"] as const;
 const VALID_PILLAR_ICONS = new Set(["code", "flame", "target", "shield", "sparkles", "layers"]);
 
+/**
+ * Updates strictly About Me content (independent from Home/Hero fields).
+ * Preserves Home avatar, role title, location, email, hero badge, and full name.
+ */
 export async function saveAboutPageAction(input: {
   profile: Partial<Profile>;
   about: Partial<AboutContentConfig>;
@@ -21,38 +24,23 @@ export async function saveAboutPageAction(input: {
   if (!auth.ok) return { success: false, error: auth.error };
 
   const p = input.profile || {};
-  const fullName = (p.full_name || "").trim();
-  const title = (p.title || "").trim();
-  const shortIntro = (p.short_intro || "").trim();
-  const bio = (p.bio || "").trim();
-  const location = (p.location || "").trim();
-  const email = (p.email || "").trim();
+  const a = input.about || {};
 
-  if (fullName.length < 2 || fullName.length > 120) {
-    return { success: false, error: "Display name must be between 2 and 120 characters." };
-  }
-  if (!title || !shortIntro || !bio || !location) {
+  const bio = (p.bio || "").trim();
+  if (!bio) {
     return {
       success: false,
-      error: "Headline, short introduction, full biography, and location are required.",
+      error: "About Me biography (lead paragraph) is required.",
     };
   }
-  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    return { success: false, error: "Please enter a valid contact email address." };
-  }
 
-  const avatarUrl = p.avatar_url?.trim()
-    ? sanitizeUrl(p.avatar_url, { allowRelative: true })
+  const portraitUrl = a.portrait_url?.trim()
+    ? sanitizeUrl(a.portrait_url, { allowRelative: true })
     : null;
-  if (p.avatar_url?.trim() && !avatarUrl) {
-    return { success: false, error: "Invalid profile image URL." };
+  if (a.portrait_url?.trim() && !portraitUrl) {
+    return { success: false, error: "Invalid About Me portrait URL." };
   }
 
-  const availabilityStatus = VALID_AVAILABILITY.includes(p.availability_status as any)
-    ? p.availability_status!
-    : "available";
-
-  const a = input.about || {};
   const headline = (a.headline || "").trim();
   const subtitle = (a.subtitle || "").trim();
   const narrativeHeading = (a.narrative_heading || "").trim();
@@ -68,6 +56,7 @@ export async function saveAboutPageAction(input: {
     headline,
     subtitle: subtitle || "Discipline meets engineering.",
     narrative_heading: narrativeHeading,
+    portrait_url: portraitUrl,
     secondary_paragraphs: Array.isArray(a.secondary_paragraphs)
       ? a.secondary_paragraphs.map((s) => String(s || "").trim()).filter(Boolean)
       : [],
@@ -119,7 +108,6 @@ export async function saveAboutPageAction(input: {
   };
 
   try {
-    // 1. Update profiles table (preserving existing record ID)
     const { data: existingProfile, error: lookupError } = await auth.supabase
       .from("profiles")
       .select("id")
@@ -127,33 +115,31 @@ export async function saveAboutPageAction(input: {
       .maybeSingle();
 
     if (lookupError) return { success: false, error: lookupError.message };
+    if (!existingProfile?.id) {
+      return {
+        success: false,
+        error: "Profile record not found. Create your Profile first in /admin/profile.",
+      };
+    }
 
-    const profilePayload = {
-      full_name: fullName,
-      title,
-      short_intro: shortIntro,
+    const profileUpdatePayload: Record<string, any> = {
       bio,
-      location,
-      email,
-      brand_statement: (p.brand_statement || "").trim() || "Discipline Beyond Code",
-      avatar_url: avatarUrl,
-      hero_badge: (p.hero_badge || "").trim() || "Available for Opportunities",
-      availability_status: availabilityStatus,
       updated_at: new Date().toISOString(),
     };
+    if (typeof p.brand_statement === "string" && p.brand_statement.trim()) {
+      profileUpdatePayload.brand_statement = p.brand_statement.trim();
+    }
 
-    const profileResult = existingProfile?.id
-      ? await auth.supabase
-          .from("profiles")
-          .update(profilePayload)
-          .eq("id", existingProfile.id)
-          .select()
-          .single()
-      : await auth.supabase.from("profiles").insert(profilePayload).select().single();
+    const profileResult = await auth.supabase
+      .from("profiles")
+      .update(profileUpdatePayload)
+      .eq("id", existingProfile.id)
+      .select()
+      .single();
 
     if (profileResult.error) return { success: false, error: profileResult.error.message };
 
-    // 2. Upsert site_settings.about
+    // Upsert site_settings.about
     const { error: aboutError } = await auth.supabase
       .from("site_settings")
       .upsert(
@@ -167,7 +153,7 @@ export async function saveAboutPageAction(input: {
 
     if (aboutError) return { success: false, error: aboutError.message };
 
-    // 3. Keep site_settings.sections.about synced with visibility & order
+    // Sync site_settings.sections.about visibility & order
     const { data: sectionsRow } = await auth.supabase
       .from("site_settings")
       .select("value")
@@ -206,10 +192,7 @@ export async function saveAboutPageAction(input: {
 
     revalidatePath("/");
     revalidatePath("/about");
-    revalidatePath("/resume");
-    revalidatePath("/contact");
     revalidatePath("/admin/about");
-    revalidatePath("/admin/profile");
     revalidatePath("/admin/dashboard");
     revalidatePath("/admin/website-settings");
 
@@ -219,7 +202,7 @@ export async function saveAboutPageAction(input: {
         profile: profileResult.data as Profile,
         about: resolveAboutContent(cleanAbout),
       },
-      message: "About Me page saved and synchronized with Supabase.",
+      message: "About Me saved independently from Home.",
     };
   } catch (error) {
     return {

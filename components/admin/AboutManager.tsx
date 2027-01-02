@@ -77,10 +77,10 @@ export function AboutManager({
       });
 
       if (res.success && res.data.publicUrl) {
-        setProfile((prev) => ({ ...prev, avatar_url: res.data.publicUrl }));
+        setAbout((prev) => ({ ...prev, portrait_url: res.data.publicUrl }));
         setFeedback({
           type: "success",
-          text: "Profile image uploaded. Click Save Changes to publish it publicly.",
+          text: "About Me portrait uploaded (independent from Home). Click Save Changes to publish.",
         });
       } else {
         setFeedback({
@@ -255,18 +255,31 @@ export function AboutManager({
             transition={{ duration: 0.2, ease: MOTION_EASE.snappy }}
             className="space-y-6 max-w-5xl"
           >
-            {/* 1. Profile Image & Identity */}
+            {/* 1. About Portrait (independent from Home Hero portrait) */}
             <div className="p-6 rounded-2xl elevated-card space-y-6">
-              <h3 className="font-bold text-base text-foreground border-b border-border pb-3">
-                Profile Portrait & Core Identity
-              </h3>
+              <div className="border-b border-border pb-3">
+                <h3 className="font-bold text-base text-foreground">
+                  About Me Portrait
+                </h3>
+                <p className="text-xs text-muted">
+                  Displayed inside the neon circuit card on the public About Me section. If left empty, it falls back to your Home portrait.
+                  To edit your Name, Email, Location, Role Title, or Hero Portrait, open{" "}
+                  <a href="/admin/home" className="text-[#00E5FF] font-semibold hover:underline">
+                    Home
+                  </a>{" "}
+                  or{" "}
+                  <a href="/admin/profile" className="text-[#00E5FF] font-semibold hover:underline">
+                    Profile
+                  </a>.
+                </p>
+              </div>
 
               <div className="flex flex-col sm:flex-row items-center gap-6">
                 <div className="relative w-24 h-24 rounded-2xl overflow-hidden border border-[#00E5FF]/30 bg-black flex items-center justify-center shrink-0">
-                  {profile.avatar_url ? (
+                  {about.portrait_url || profile.avatar_url ? (
                     <Image
-                      src={profile.avatar_url}
-                      alt={profile.full_name || "Profile"}
+                      src={about.portrait_url || profile.avatar_url!}
+                      alt={profile.full_name || "About portrait"}
                       fill
                       className="object-cover"
                       sizes="96px"
@@ -281,13 +294,17 @@ export function AboutManager({
 
                 <div className="flex-1 w-full space-y-2.5 text-center sm:text-left">
                   <p className="text-xs text-muted">
-                    Upload a JPEG, PNG, or WebP portrait (max 10 MB). Failed uploads preserve your form edits and existing image.
+                    {about.portrait_url
+                      ? "Using a dedicated About Me portrait (independent from Home)."
+                      : profile.avatar_url
+                      ? "Currently inheriting the Home/Profile portrait. Upload one here to use a different photo."
+                      : "Upload a JPEG, PNG, or WebP portrait (max 10 MB)."}
                   </p>
                   <UploadProgressBar progress={uploadProgress} label="Uploading portrait..." />
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                     <label className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border bg-background-alt hover:border-[#00E5FF]/50 text-xs font-semibold text-foreground cursor-pointer transition-colors">
                       <Camera className="w-4 h-4 text-[#00E5FF]" />
-                      <span>{uploadProgress !== null ? "Uploading..." : "Upload Photo"}</span>
+                      <span>{uploadProgress !== null ? "Uploading..." : "Upload About Photo"}</span>
                       <input
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
@@ -296,14 +313,14 @@ export function AboutManager({
                         className="hidden"
                       />
                     </label>
-                    {profile.avatar_url && (
+                    {about.portrait_url && (
                       <button
                         type="button"
-                        onClick={() => setProfile((prev) => ({ ...prev, avatar_url: null }))}
+                        onClick={() => setAbout((prev) => ({ ...prev, portrait_url: null }))}
                         className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl border border-rose-500/30 text-xs text-rose-400 hover:bg-rose-500/10 transition-colors"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
-                        <span>Remove Photo</span>
+                        <span>Use Home Photo Fallback</span>
                       </button>
                     )}
                   </div>
@@ -312,53 +329,11 @@ export function AboutManager({
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Display Name *</label>
-                  <input
-                    type="text"
-                    required
-                    minLength={2}
-                    maxLength={120}
-                    value={profile.full_name}
-                    onChange={(e) => setProfile({ ...profile, full_name: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-[#00E5FF]"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Professional Headline *</label>
-                  <input
-                    type="text"
-                    required
-                    value={profile.title}
-                    onChange={(e) => setProfile({ ...profile, title: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-[#00E5FF]"
-                  />
-                </div>
-                <div className="space-y-1.5">
                   <label className="text-xs font-semibold text-foreground">Brand Statement / Motto</label>
                   <input
                     type="text"
                     value={profile.brand_statement}
                     onChange={(e) => setProfile({ ...profile, brand_statement: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-[#00E5FF]"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Contact Email *</label>
-                  <input
-                    type="email"
-                    required
-                    value={profile.email}
-                    onChange={(e) => setProfile({ ...profile, email: e.target.value })}
-                    className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-[#00E5FF]"
-                  />
-                </div>
-                <div className="space-y-1.5">
-                  <label className="text-xs font-semibold text-foreground">Location *</label>
-                  <input
-                    type="text"
-                    required
-                    value={profile.location}
-                    onChange={(e) => setProfile({ ...profile, location: e.target.value })}
                     className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-[#00E5FF]"
                   />
                 </div>
@@ -409,17 +384,6 @@ export function AboutManager({
                   type="text"
                   value={about.subtitle}
                   onChange={(e) => setAbout({ ...about, subtitle: e.target.value })}
-                  className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-[#00E5FF]"
-                />
-              </div>
-
-              <div className="space-y-1.5">
-                <label className="text-xs font-semibold text-foreground">Short Introduction *</label>
-                <input
-                  type="text"
-                  required
-                  value={profile.short_intro}
-                  onChange={(e) => setProfile({ ...profile, short_intro: e.target.value })}
                   className="w-full px-3.5 py-2.5 rounded-xl border border-border bg-background text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-[#00E5FF]"
                 />
               </div>

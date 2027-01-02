@@ -3,13 +3,20 @@ import { PublicLayout } from "@/components/public/PublicLayout";
 import { CertificateModal } from "@/components/public/CertificateModal";
 import { Reveal, StaggerGrid, StaggerItem } from "@/components/motion/Reveal";
 import { SplitText } from "@/components/motion/PremiumFX";
-import { getAchievements } from "@/lib/db/queries";
+import { getAchievements, getProfile } from "@/lib/db/queries";
 import { Award, ShieldCheck } from "lucide-react";
 
 export const dynamic = "force-dynamic";
 
 export default async function AchievementsPage() {
-  const achievements = await getAchievements();
+  const [achievements, profile] = await Promise.all([
+    getAchievements(),
+    getProfile(),
+  ]);
+  const primaryHonor =
+    achievements.find(
+      (a) => a.is_featured && a.category.toLowerCase().includes("martial")
+    ) || achievements.find((a) => a.is_featured);
 
   return (
     <PublicLayout>
@@ -38,15 +45,19 @@ export default async function AchievementsPage() {
                 <span>Personal Brand</span>
               </div>
               <h3 className="text-2xl font-black text-white">
-                &ldquo;Discipline Beyond Code&rdquo;
+                &ldquo;{profile.brand_statement || "Discipline Beyond Code"}&rdquo;
               </h3>
               <p className="text-xs sm:text-sm text-[#8B949E] max-w-xl">
                 Years of martial training in International Shorin-Ryu Karate forge the mental fortitude, sharp focus, and unyielding patience applied to modern full-stack development.
               </p>
             </div>
             <div className="shrink-0 px-5 py-3 rounded-2xl bg-black/80 border border-[#00E5FF]/40 text-center">
-              <span className="text-xs font-mono text-[#8B949E] block">Current Rank</span>
-              <span className="text-lg font-black text-[#00E5FF]">1st Dan Black Belt</span>
+              <span className="text-xs font-mono text-[#8B949E] block">
+                {primaryHonor?.category || "Current Rank"}
+              </span>
+              <span className="text-lg font-black text-[#00E5FF]">
+                {primaryHonor?.title || "1st Dan Black Belt"}
+              </span>
             </div>
           </div>
         </Reveal>

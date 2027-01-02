@@ -23,6 +23,7 @@ import {
   Loader2,
   Lock,
   ExternalLink,
+  X,
 } from "lucide-react";
 
 export function AchievementsManager({ initialAchievements }: { initialAchievements: Achievement[] }) {
@@ -285,17 +286,33 @@ export function AchievementsManager({ initialAchievements }: { initialAchievemen
                     />
                     <span>Store in private bucket (admin-only signed URL)</span>
                   </label>
-                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold cursor-pointer hover:bg-muted-background">
-                    <Camera className="w-3.5 h-3.5 text-primary" />
-                    <span>{uploadProgress !== null ? "Uploading..." : "Upload Certificate"}</span>
-                    <input
-                      type="file"
-                      accept="image/jpeg,image/png,image/webp,application/pdf"
-                      onChange={handleCertificateUpload}
-                      disabled={uploadProgress !== null}
-                      className="hidden"
-                    />
-                  </label>
+                  <div className="flex flex-wrap gap-2">
+                    <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-card text-xs font-semibold cursor-pointer hover:bg-muted-background">
+                      <Camera className="w-3.5 h-3.5 text-primary" />
+                      <span>{uploadProgress !== null ? "Uploading..." : "Upload Certificate"}</span>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp,application/pdf"
+                        onChange={handleCertificateUpload}
+                        disabled={uploadProgress !== null}
+                        className="hidden"
+                      />
+                    </label>
+                    {editingAch.certificate_url && (
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setEditingAch((prev) =>
+                            prev ? { ...prev, certificate_url: null } : prev
+                          )
+                        }
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-rose-500/30 bg-rose-500/10 text-xs font-semibold text-rose-400 hover:bg-rose-500/20"
+                      >
+                        <X className="w-3.5 h-3.5" />
+                        <span>Remove Certificate</span>
+                      </button>
+                    )}
+                  </div>
                 </div>
               </div>
               <UploadProgressBar progress={uploadProgress} label="Uploading certificate..." />
@@ -337,15 +354,31 @@ export function AchievementsManager({ initialAchievements }: { initialAchievemen
               </div>
             </div>
 
-            <div className="space-y-1.5">
-              <label className="text-xs font-semibold text-foreground">Conferring Organization</label>
-              <input
-                type="text"
-                required
-                value={editingAch.organization || ""}
-                onChange={(e) => setEditingAch({ ...editingAch, organization: e.target.value })}
-                className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
-              />
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <div className="space-y-1.5 sm:col-span-2">
+                <label className="text-xs font-semibold text-foreground">Conferring Organization</label>
+                <input
+                  type="text"
+                  required
+                  value={editingAch.organization || ""}
+                  onChange={(e) => setEditingAch({ ...editingAch, organization: e.target.value })}
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
+                />
+              </div>
+              <div className="space-y-1.5">
+                <label className="text-xs font-semibold text-foreground">Display Order</label>
+                <input
+                  type="number"
+                  value={editingAch.display_order ?? 0}
+                  onChange={(e) =>
+                    setEditingAch({
+                      ...editingAch,
+                      display_order: parseInt(e.target.value, 10) || 0,
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-xl border border-border bg-background text-xs text-foreground"
+                />
+              </div>
             </div>
 
             <div className="space-y-1.5">
