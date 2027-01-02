@@ -86,7 +86,11 @@ export function GalleryCollections({ items }: { items: GalleryItem[] }) {
                     <motion.span
                       layoutId="gallery-active-tab"
                       transition={MOTION_SPRING.indicator}
-                      className="absolute inset-x-0 bottom-0 h-[2px] rounded-full bg-gradient-to-r from-[#00E5FF] to-[#8B5CF6]"
+                      style={{
+                        background:
+                          "linear-gradient(90deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%)",
+                      }}
+                      className="absolute inset-x-0 bottom-0 h-[2px] rounded-full"
                     />
                   )}
                 </button>
@@ -139,7 +143,7 @@ export function GalleryCollections({ items }: { items: GalleryItem[] }) {
                     />
                   </div>
                   <div className="p-4 space-y-1">
-                    <span className="text-[10px] font-mono uppercase tracking-wider text-[#00B8D4] dark:text-[#00E5FF]">
+                    <span className="text-[10px] font-mono uppercase tracking-wider text-[var(--accent-text)]">
                       {item.category}
                     </span>
                     <h2 className="text-sm font-bold text-foreground line-clamp-1">
@@ -182,17 +186,17 @@ export function GalleryCollections({ items }: { items: GalleryItem[] }) {
               exit={{ opacity: 0, scale: 0.94 }}
               transition={{ duration: 0.24, ease: MOTION_EASE.out }}
               onClick={(e) => e.stopPropagation()}
-              className="relative max-w-4xl w-full rounded-3xl border border-white/15 bg-[#0B0F17] overflow-hidden shadow-2xl"
+              className="relative max-w-4xl w-full rounded-3xl border border-border bg-card text-foreground overflow-hidden shadow-2xl"
             >
               <button
                 type="button"
                 onClick={() => setLightbox(null)}
                 aria-label="Close image preview"
-                className="absolute top-4 right-4 z-10 p-2 rounded-full bg-black/75 border border-white/15 text-white hover:text-[#00E5FF]"
+                className="absolute top-4 right-4 z-10 p-2 rounded-full bg-card/85 border border-border text-foreground hover:text-[var(--accent-text)]"
               >
                 <X className="w-4 h-4" />
               </button>
-              <div className="relative aspect-[16/10] w-full bg-black">
+              <div className="relative aspect-[16/10] w-full bg-background-alt">
                 <Image
                   src={lightbox.imageUrl}
                   alt={lightbox.title}
@@ -203,8 +207,8 @@ export function GalleryCollections({ items }: { items: GalleryItem[] }) {
               </div>
               <div className="p-5 flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <h3 className="font-bold text-white text-base">{lightbox.title}</h3>
-                  <p className="text-xs text-[#8B949E]">{lightbox.subtitle}</p>
+                  <h3 className="font-bold text-foreground text-base">{lightbox.title}</h3>
+                  <p className="text-xs text-muted">{lightbox.subtitle}</p>
                 </div>
                 {lightbox.href && (
                   <TransitionLink

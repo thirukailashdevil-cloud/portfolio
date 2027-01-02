@@ -44,8 +44,8 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
             sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
           />
         ) : (
-          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[#00E5FF]/10 via-card to-[#8B5CF6]/10 p-6 text-center">
-            <Layers className="w-8 h-8 text-[#00E5FF]/60 mb-1.5" />
+          <div className="w-full h-full flex flex-col items-center justify-center bg-gradient-to-br from-[var(--accent)]/10 via-card to-[var(--violet)]/10 p-6 text-center">
+            <Layers className="w-8 h-8 text-[var(--accent-text)] mb-1.5" />
             <span className="text-[11px] font-mono text-muted uppercase tracking-wider">
               {project.category}
             </span>
@@ -59,7 +59,7 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
           <TransitionLink
             href={`/projects/${project.slug}`}
             transitionLabel="Case Study"
-            className="block group-hover:text-[#00E5FF] transition-colors"
+            className="block group-hover:text-[var(--accent-text)] transition-colors"
           >
             <h3 className="text-[15px] font-bold tracking-tight text-foreground line-clamp-1">
               {project.title}
@@ -74,7 +74,11 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
             {project.technologies.slice(0, 4).map((tech, idx) => (
               <span
                 key={idx}
-                className="px-2 py-0.5 text-[10px] font-medium rounded-md bg-[#00E5FF]/10 text-[#00B8D4] dark:text-[#00E5FF] border border-[#00E5FF]/25"
+                style={{
+                  backgroundColor: "rgba(var(--accent-rgb), 0.12)",
+                  borderColor: "rgba(var(--accent-rgb), 0.3)",
+                }}
+                className="px-2 py-0.5 text-[10px] font-medium rounded-md text-[var(--accent-text)] border"
               >
                 {tech}
               </span>
@@ -89,7 +93,7 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
               href={project.github_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background-alt text-[11px] font-semibold text-foreground hover:border-[#00E5FF]/60 hover:text-[#00E5FF] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background-alt text-[11px] font-semibold text-foreground hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors"
             >
               <Github className="w-3 h-3" />
               <span>Code</span>
@@ -98,7 +102,7 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
             <TransitionLink
               href={`/projects/${project.slug}`}
               transitionLabel="Case Study"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background-alt text-[11px] font-semibold text-foreground hover:border-[#00E5FF]/60 hover:text-[#00E5FF] transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-border bg-background-alt text-[11px] font-semibold text-foreground hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors"
             >
               <span>Details</span>
             </TransitionLink>
@@ -109,7 +113,7 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
               href={project.demo_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#00B8D4] hover:bg-[#00E5FF] text-black text-[11px] font-bold transition-colors"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[var(--accent)] hover:brightness-110 text-[var(--accent-foreground)] text-[11px] font-bold transition-all"
             >
               <ExternalLink className="w-3 h-3" />
               <span>Live</span>
@@ -118,7 +122,7 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
             <TransitionLink
               href={`/projects/${project.slug}`}
               transitionLabel="Case Study"
-              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#00B8D4] hover:bg-[#00E5FF] text-black text-[11px] font-bold transition-colors"
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[var(--accent)] hover:brightness-110 text-[var(--accent-foreground)] text-[11px] font-bold transition-all"
             >
               <span>View</span>
               <ArrowUpRight className="w-3 h-3" />

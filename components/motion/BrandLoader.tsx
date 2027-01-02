@@ -103,12 +103,16 @@ export function BrandLoader() {
             {/* Centered Thin Gradient Progress Bar + Moving Globe */}
             <div className="w-full max-w-xs sm:max-w-md space-y-3">
               <div className="relative">
-                <div className="h-[4px] w-full bg-white/15 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6] rounded-full shadow-[0_0_16px_rgba(0,229,255,0.75)] transition-[width] duration-75 ease-out"
-                    style={{ width: `${progress}%` }}
-                  />
-                </div>
+            <div className="h-[4px] w-full bg-white/15 rounded-full overflow-hidden">
+              <div
+                className="h-full rounded-full transition-[width] duration-75 ease-out"
+                style={{
+                  width: `${progress}%`,
+                  background:
+                    "linear-gradient(90deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%)",
+                }}
+              />
+            </div>
                 {/* Small glowing globe gliding beneath progress fill */}
                 <div
                   className="absolute -bottom-6 -translate-x-1/2 transition-[left] duration-75 ease-out text-[#00E5FF] drop-shadow-[0_0_8px_rgba(0,229,255,0.9)]"

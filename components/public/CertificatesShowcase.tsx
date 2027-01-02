@@ -69,7 +69,10 @@ export function CertificatesShowcase({ achievements }: { achievements: Achieveme
                       <motion.span
                         layoutId="cert-active-tab"
                         transition={MOTION_SPRING.indicator}
-                        className="absolute inset-0 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] shadow-[0_10px_28px_-10px_rgba(139,92,246,0.75)] -z-10"
+                        style={{
+                          background: "linear-gradient(90deg, var(--primary) 0%, var(--violet) 100%)",
+                        }}
+                        className="absolute inset-0 rounded-xl shadow-lg -z-10"
                       />
                     )}
                     <span className="relative z-10">{cat}</span>
@@ -104,9 +107,9 @@ export function CertificatesShowcase({ achievements }: { achievements: Achieveme
                   exit={{ opacity: 0, scale: 0.94 }}
                   whileHover={{ y: -5 }}
                   transition={{ duration: 0.28, ease: MOTION_EASE.out }}
-                  className="text-left rounded-2xl border border-border bg-card/90 p-3.5 space-y-3.5 elevated-card group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#00E5FF]"
+                  className="text-left rounded-2xl border border-border bg-card/90 p-3.5 space-y-3.5 elevated-card group focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--accent)]"
                 >
-                  <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-gradient-to-br from-[#0F172A] via-background-alt to-[#1E1B4B]/40 border border-border flex flex-col items-center justify-center p-5 text-center">
+                  <div className="relative aspect-[4/3] w-full rounded-xl overflow-hidden bg-gradient-to-br from-background-alt via-card to-muted-background border border-border flex flex-col items-center justify-center p-5 text-center">
                     {showImg ? (
                       <Image
                         src={ach.certificate_url!}
@@ -117,7 +120,7 @@ export function CertificatesShowcase({ achievements }: { achievements: Achieveme
                       />
                     ) : (
                       <div className="space-y-2.5">
-                        <div className="w-14 h-14 mx-auto rounded-2xl bg-[#00E5FF]/10 border border-[#00E5FF]/30 text-[#00E5FF] flex items-center justify-center">
+                        <div className="w-14 h-14 mx-auto rounded-2xl bg-[var(--accent)]/12 border border-[var(--accent)]/35 text-[var(--accent-text)] flex items-center justify-center">
                           <Award className="w-7 h-7" />
                         </div>
                         <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted block">
@@ -161,33 +164,33 @@ export function CertificatesShowcase({ achievements }: { achievements: Achieveme
               exit={{ opacity: 0, scale: 0.94, y: 16 }}
               transition={{ duration: 0.26, ease: MOTION_EASE.out }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-xl rounded-3xl border border-white/15 bg-[#0B0F17] p-6 sm:p-8 space-y-5 shadow-[0_32px_90px_-20px_rgba(139,92,246,0.45)] max-h-[90vh] overflow-y-auto"
+              className="relative w-full max-w-xl rounded-3xl border border-border bg-card text-foreground p-6 sm:p-8 space-y-5 shadow-2xl max-h-[90vh] overflow-y-auto"
             >
               <button
                 type="button"
                 onClick={() => setSelected(null)}
                 aria-label="Close certificate preview"
-                className="absolute top-5 right-5 p-2 rounded-xl border border-white/10 bg-black/60 text-white/80 hover:text-[#00E5FF]"
+                className="absolute top-5 right-5 p-2 rounded-xl border border-border bg-background-alt text-foreground hover:text-[var(--accent-text)]"
               >
                 <X className="w-4 h-4" />
               </button>
 
               <div className="flex items-center gap-3 pr-10">
-                <div className="w-11 h-11 rounded-2xl bg-[#8B5CF6]/15 border border-[#8B5CF6]/35 text-[#A855F7] flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-[var(--violet)]/15 border border-[var(--violet)]/35 text-[var(--violet)] flex items-center justify-center shrink-0">
                   <ShieldCheck className="w-5 h-5" />
                 </div>
                 <div>
-                  <span className="text-[11px] font-mono uppercase tracking-wider text-[#00E5FF]">
+                  <span className="text-[11px] font-mono uppercase tracking-wider text-[var(--accent-text)]">
                     {selected.category}
                   </span>
-                  <h3 className="text-xl font-black text-white">{selected.title}</h3>
+                  <h3 className="text-xl font-black text-foreground">{selected.title}</h3>
                 </div>
               </div>
 
               {selected.certificate_url &&
               !selected.certificate_url.startsWith("private:") &&
               !selected.certificate_url.toLowerCase().endsWith(".pdf") ? (
-                <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-white/10 bg-black">
+                <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-border bg-background-alt">
                   <Image
                     src={selected.certificate_url}
                     alt={selected.title}
@@ -197,15 +200,15 @@ export function CertificatesShowcase({ achievements }: { achievements: Achieveme
                   />
                 </div>
               ) : (
-                <div className="rounded-2xl border border-[#00E5FF]/25 bg-black/60 p-8 text-center space-y-2">
-                  <Sparkles className="w-7 h-7 text-[#00E5FF] mx-auto" />
-                  <p className="text-xs font-mono text-[#8B949E]">
+                <div className="rounded-2xl border border-border bg-background-alt p-8 text-center space-y-2">
+                  <Sparkles className="w-7 h-7 text-[var(--accent-text)] mx-auto" />
+                  <p className="text-xs font-mono text-muted">
                     {selected.organization} • {selected.date}
                   </p>
                 </div>
               )}
 
-              <p className="text-sm text-white/85 leading-relaxed">{selected.description}</p>
+              <p className="text-sm text-foreground/90 leading-relaxed">{selected.description}</p>
             </motion.div>
           </motion.div>
         )}

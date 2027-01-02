@@ -4,11 +4,13 @@ import "./globals.css";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { BrandingProvider } from "@/components/branding/BrandingProvider";
+import { ThemeConfigProvider } from "@/components/theme/ThemeConfigProvider";
 import { BrandLoader } from "@/components/motion/BrandLoader";
 import { PageTransitionProvider } from "@/components/motion/TransitionProvider";
 import { getSiteSettings } from "@/lib/db/queries";
 import { getPublicSiteUrl } from "@/lib/env";
 import { BRAND_NAME, resolveBranding } from "@/lib/branding";
+import { buildThemeCss, resolveThemeConfig } from "@/lib/theme";
 
 export const dynamic = "force-dynamic";
 
@@ -63,28 +65,41 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const brandingRaw = await getSiteSettings("branding");
+  const [brandingRaw, themeRaw] = await Promise.all([
+    getSiteSettings("branding"),
+    getSiteSettings("theme"),
+  ]);
   const initialBranding = resolveBranding(brandingRaw);
+  const initialTheme = resolveThemeConfig(themeRaw);
+  const themeCss = buildThemeCss(initialTheme);
 
   return (
     <html lang="en" suppressHydrationWarning>
+      <head>
+        <style
+          id="portfolio-theme-vars"
+          dangerouslySetInnerHTML={{ __html: themeCss }}
+        />
+      </head>
       <body
         className={`${inter.variable} ${jetbrainsMono.variable} font-sans antialiased min-h-screen bg-background text-foreground ambient-canvas transition-colors duration-300`}
       >
         <ThemeProvider
           attribute="class"
-          defaultTheme="dark"
+          defaultTheme={initialTheme.default_theme}
           enableSystem={false}
           disableTransitionOnChange
         >
-          <BrandingProvider initialBranding={initialBranding}>
-            <MotionProvider>
-              <PageTransitionProvider>
-                <BrandLoader />
-                {children}
-              </PageTransitionProvider>
-            </MotionProvider>
-          </BrandingProvider>
+          <ThemeConfigProvider initialConfig={initialTheme}>
+            <BrandingProvider initialBranding={initialBranding}>
+              <MotionProvider>
+                <PageTransitionProvider>
+                  <BrandLoader />
+                  {children}
+                </PageTransitionProvider>
+              </MotionProvider>
+            </BrandingProvider>
+          </ThemeConfigProvider>
         </ThemeProvider>
       </body>
     </html>

@@ -93,7 +93,11 @@ export function GalleryBanner({
             whileInView={{ scaleX: 1 }}
             viewport={{ once: true }}
             transition={{ duration: 0.9, ease: MOTION_EASE.out }}
-            className="absolute bottom-0 inset-x-0 h-[2px] origin-left bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6]"
+            style={{
+              background:
+                "linear-gradient(90deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%)",
+            }}
+            className="absolute bottom-0 inset-x-0 h-[2px] origin-left"
           />
         </div>
       </Reveal>

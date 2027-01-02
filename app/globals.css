@@ -2,42 +2,52 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Crisp Light Mode (matches video light-theme showcase) */
+/* Default Light Theme CSS vars (dynamically overridden from Supabase via app/layout.tsx) */
 :root {
   --background: #ffffff;
   --background-alt: #f8fafc;
   --foreground: #0f172a;
   --card: #ffffff;
   --card-foreground: #0f172a;
-  --border: rgba(15, 23, 42, 0.1);
+  --border: rgba(15, 23, 42, 0.12);
   --border-glow: rgba(0, 184, 212, 0.35);
   --muted: #475569;
   --muted-background: #f1f5f9;
   --primary: #0066ff;
+  --primary-text: #0052cc;
   --primary-foreground: #ffffff;
-  --accent: #00b8d4;
+  --accent: #00e5ff;
+  --accent-text: #007a8c;
   --accent-foreground: #000000;
-  --violet: #7c3aed;
+  --violet: #8b5cf6;
   --ring: #00e5ff;
+  --primary-rgb: 0, 102, 255;
+  --accent-rgb: 0, 229, 255;
+  --violet-rgb: 139, 92, 246;
 }
 
-/* Pure Black Dark Mode (matches video dark-theme showcase) */
+/* Default Dark Theme CSS vars (dynamically overridden from Supabase via app/layout.tsx) */
 .dark {
   --background: #000000;
   --background-alt: #05070a;
   --foreground: #ffffff;
   --card: #0b0f17;
   --card-foreground: #ffffff;
-  --border: rgba(255, 255, 255, 0.09);
-  --border-glow: rgba(0, 229, 255, 0.32);
-  --muted: #8b949e;
+  --border: rgba(255, 255, 255, 0.11);
+  --border-glow: rgba(0, 229, 255, 0.36);
+  --muted: #94a3b8;
   --muted-background: #05070a;
   --primary: #0066ff;
+  --primary-text: #60a5fa;
   --primary-foreground: #ffffff;
   --accent: #00e5ff;
+  --accent-text: #00e5ff;
   --accent-foreground: #000000;
   --violet: #8b5cf6;
   --ring: #00e5ff;
+  --primary-rgb: 0, 102, 255;
+  --accent-rgb: 0, 229, 255;
+  --violet-rgb: 139, 92, 246;
 }
 
 * {
@@ -58,12 +68,18 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* Ambient architectural lighting layer */
+/* Ambient architectural lighting layer (adapts dynamically to active theme!) */
 .dark .ambient-canvas {
   background-image:
-    radial-gradient(ellipse 68% 40% at 50% -10%, rgba(124, 58, 237, 0.14), transparent 65%),
-    radial-gradient(ellipse 45% 32% at 88% 18%, rgba(0, 229, 255, 0.08), transparent 60%),
-    radial-gradient(ellipse 42% 35% at 8% 82%, rgba(0, 102, 255, 0.07), transparent 65%);
+    radial-gradient(ellipse 68% 40% at 50% -10%, rgba(var(--violet-rgb), 0.14), transparent 65%),
+    radial-gradient(ellipse 45% 32% at 88% 18%, rgba(var(--accent-rgb), 0.08), transparent 60%),
+    radial-gradient(ellipse 42% 35% at 8% 82%, rgba(var(--primary-rgb), 0.07), transparent 65%);
+}
+
+:root:not(.dark) .ambient-canvas {
+  background-image:
+    radial-gradient(ellipse 68% 40% at 50% -10%, rgba(var(--violet-rgb), 0.06), transparent 65%),
+    radial-gradient(ellipse 45% 32% at 88% 18%, rgba(var(--accent-rgb), 0.05), transparent 60%);
 }
 
 /* Subtle engineering grid pattern */
@@ -81,7 +97,7 @@ body {
   background-size: 56px 56px;
 }
 
-/* Custom scrollbar matching video cyan->violet accent thumb */
+/* Custom scrollbar matching active theme */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -92,44 +108,44 @@ body {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: linear-gradient(180deg, #00e5ff 0%, #3b82f6 45%, #8b5cf6 100%);
+  background: linear-gradient(180deg, var(--accent) 0%, var(--primary) 48%, var(--violet) 100%);
   border-radius: 9999px;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: linear-gradient(180deg, #00e5ff 0%, #7c3aed 100%);
+  background: linear-gradient(180deg, var(--accent) 0%, var(--violet) 100%);
 }
 
-/* Signature video gradients (Cyan -> Electric Blue -> Violet) */
+/* Dynamic theme gradients (automatically safe on BOTH Dark and Light backgrounds!) */
 .text-brand-gradient {
-  background: linear-gradient(90deg, #00e5ff 0%, #3b82f6 48%, #8b5cf6 100%);
+  background: linear-gradient(90deg, var(--accent-text) 0%, var(--primary-text) 48%, var(--violet) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .text-violet-gradient {
-  background: linear-gradient(90deg, #6366f1 0%, #8b5cf6 60%, #a855f7 100%);
+  background: linear-gradient(90deg, var(--primary-text) 0%, var(--violet) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .text-cyan-gradient {
-  background: linear-gradient(90deg, #00e5ff 0%, #00b8d4 55%, #3b82f6 100%);
+  background: linear-gradient(90deg, var(--accent-text) 0%, var(--primary-text) 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
 }
 
 .bg-brand-gradient {
-  background: linear-gradient(90deg, #00e5ff 0%, #0066ff 50%, #8b5cf6 100%);
+  background: linear-gradient(90deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%);
 }
 
 .glow-text-white {
   text-shadow:
     0 0 18px rgba(255, 255, 255, 0.52),
-    0 0 42px rgba(0, 229, 255, 0.22);
+    0 0 42px rgba(var(--accent-rgb), 0.28);
 }
 
 /* Dramatic hero portrait vignette blending smoothly into dark/light background */
@@ -146,30 +162,31 @@ body {
 /* Cyber circuit backdrop for About portrait card */
 .circuit-card-bg {
   background:
-    linear-gradient(135deg, rgba(139, 92, 246, 0.26) 0%, transparent 38%),
-    linear-gradient(315deg, rgba(0, 229, 255, 0.24) 0%, transparent 38%),
-    radial-gradient(ellipse 70% 70% at 50% 40%, #0f172a 0%, #05070a 65%, #000000 100%);
+    linear-gradient(135deg, rgba(var(--violet-rgb), 0.26) 0%, transparent 38%),
+    linear-gradient(315deg, rgba(var(--accent-rgb), 0.24) 0%, transparent 38%),
+    radial-gradient(ellipse 70% 70% at 50% 40%, var(--card) 0%, var(--background-alt) 68%, var(--background) 100%);
 }
 
 :root:not(.dark) .circuit-card-bg {
   background:
-    linear-gradient(135deg, rgba(124, 58, 237, 0.14) 0%, transparent 40%),
-    linear-gradient(315deg, rgba(0, 184, 212, 0.16) 0%, transparent 40%),
-    radial-gradient(ellipse 70% 70% at 50% 40%, #f1f5f9 0%, #e2e8f0 100%);
+    linear-gradient(135deg, rgba(var(--violet-rgb), 0.14) 0%, transparent 40%),
+    linear-gradient(315deg, rgba(var(--accent-rgb), 0.16) 0%, transparent 40%),
+    radial-gradient(ellipse 70% 70% at 50% 40%, var(--card) 0%, var(--muted-background) 100%);
 }
 
-/* Electric Blue + Neon Cyan monogram badge */
+/* Monogram badge */
 .rt-badge {
-  background: linear-gradient(135deg, #0066ff 0%, #00e5ff 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--accent) 100%);
 }
 
 .rt-badge-dark {
-  background: linear-gradient(135deg, #0052cc 0%, #00b8d4 100%);
+  background: linear-gradient(135deg, var(--primary) 0%, var(--violet) 100%);
 }
 
 /* Layered elevated card surface */
 .elevated-card {
   background-color: var(--card);
+  color: var(--card-foreground);
   border: 1px solid var(--border);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.02) inset;
   transition: border-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
@@ -182,44 +199,44 @@ body {
 }
 
 .elevated-card:hover {
-  border-color: rgba(0, 229, 255, 0.36);
-  box-shadow: 0 20px 50px -24px rgba(0, 102, 255, 0.35),
-    0 0 0 1px rgba(0, 229, 255, 0.14) inset;
+  border-color: rgba(var(--accent-rgb), 0.45);
+  box-shadow: 0 20px 50px -24px rgba(var(--primary-rgb), 0.32),
+    0 0 0 1px rgba(var(--accent-rgb), 0.14) inset;
 }
 
-/* Subtle electric ambient glow */
+/* Subtle ambient glow */
 .subtle-glow {
-  box-shadow: 0 0 56px -14px rgba(0, 102, 255, 0.38);
+  box-shadow: 0 0 56px -14px rgba(var(--primary-rgb), 0.38);
 }
 
 .cyan-accent-line {
-  background: linear-gradient(90deg, transparent, rgba(0, 229, 255, 0.7), rgba(139, 92, 246, 0.5), transparent);
+  background: linear-gradient(90deg, transparent, rgba(var(--accent-rgb), 0.72), rgba(var(--violet-rgb), 0.55), transparent);
 }
 
-/* Video-matched gradient pill button */
+/* Dynamic gradient pill button (readable text guaranteed via primary-foreground!) */
 .btn-video-gradient {
-  background: linear-gradient(90deg, #38bdf8 0%, #6366f1 50%, #9333ea 100%);
-  color: #ffffff;
-  box-shadow: 0 10px 30px -10px rgba(99, 102, 241, 0.65);
+  background: linear-gradient(90deg, var(--primary) 0%, var(--violet) 100%);
+  color: var(--primary-foreground);
+  box-shadow: 0 10px 30px -10px rgba(var(--violet-rgb), 0.55);
   transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
 }
 
 .btn-video-gradient:hover {
   filter: brightness(1.08);
-  box-shadow: 0 14px 36px -8px rgba(139, 92, 246, 0.65);
+  box-shadow: 0 14px 36px -8px rgba(var(--primary-rgb), 0.58);
 }
 
-/* Primary Electric Blue button with soft glow */
+/* Primary button */
 .btn-electric {
-  background-color: #0066ff;
-  color: #ffffff;
-  box-shadow: 0 8px 28px -10px rgba(0, 102, 255, 0.72);
-  transition: background-color 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+  background-color: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: 0 8px 28px -10px rgba(var(--primary-rgb), 0.65);
+  transition: filter 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .btn-electric:hover {
-  background-color: #0052cc;
-  box-shadow: 0 12px 34px -8px rgba(0, 229, 255, 0.45);
+  filter: brightness(1.1);
+  box-shadow: 0 12px 34px -8px rgba(var(--accent-rgb), 0.45);
 }
 
 /* Animated hover underline for inline navigation/links */
@@ -234,7 +251,7 @@ body {
   bottom: -2px;
   width: 100%;
   height: 1.5px;
-  background: linear-gradient(90deg, #00e5ff, #8b5cf6);
+  background: linear-gradient(90deg, var(--accent), var(--violet));
   transform: scaleX(0);
   transform-origin: right;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
@@ -246,7 +263,7 @@ body {
   transform-origin: left;
 }
 
-/* Blinking typing caret matching video hero/about headings */
+/* Blinking typing caret */
 @keyframes caretBlink {
   0%, 49% {
     opacity: 1;
@@ -303,7 +320,7 @@ body {
   background: linear-gradient(
     90deg,
     var(--card) 25%,
-    rgba(0, 102, 255, 0.14) 50%,
+    rgba(var(--primary-rgb), 0.14) 50%,
     var(--card) 75%
   );
   background-size: 200% 100%;

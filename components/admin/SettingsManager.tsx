@@ -95,8 +95,12 @@ export function SettingsManager({ initialSettings }: { initialSettings: Record<s
               <div className="space-y-1.5 sm:col-span-2">
                 <p className="text-[11px] font-mono text-muted">
                   To upload, replace, or remove the website logo image, open the dedicated{" "}
-                  <a href="/admin/home" className="text-[#00E5FF] hover:underline font-semibold">
+                  <a href="/admin/home" className="text-[var(--accent-text)] hover:underline font-semibold">
                     Home &amp; Logo Editor
+                  </a>
+                  . To customize color themes and Dark/Light palettes, open{" "}
+                  <a href="/admin/theme" className="text-[var(--accent-text)] hover:underline font-semibold">
+                    Theme &amp; Colors
                   </a>
                   .
                 </p>

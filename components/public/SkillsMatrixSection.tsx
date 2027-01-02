@@ -67,7 +67,7 @@ export function SkillsMatrixSection({
             {grouped.map((group) => (
               <StaggerItem key={group.id} className="h-full">
                 <div className="h-full rounded-2xl border border-border bg-card/85 p-5 space-y-4 hover:border-[#00E5FF]/40 transition-colors">
-                  <h3 className="text-sm font-bold text-[#00B8D4] dark:text-[#00E5FF] text-center tracking-tight">
+                  <h3 className="text-sm font-bold text-[var(--accent-text)] text-center tracking-tight">
                     {group.name}
                   </h3>
 
@@ -81,7 +81,7 @@ export function SkillsMatrixSection({
                           <span
                             className={`text-[10px] font-mono shrink-0 ${
                               skill.is_featured
-                                ? "text-[#00E5FF]"
+                                ? "text-[var(--accent-text)]"
                                 : "text-muted"
                             }`}
                           >
@@ -101,8 +101,10 @@ export function SkillsMatrixSection({
                             style={{
                               width: skill.is_featured ? "100%" : "76%",
                               transformOrigin: "left",
+                              background:
+                                "linear-gradient(90deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%)",
                             }}
-                            className="h-full rounded-full bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6]"
+                            className="h-full rounded-full"
                           />
                         </div>
                       </div>

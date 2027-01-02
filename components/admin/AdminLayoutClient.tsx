@@ -60,6 +60,8 @@ export function AdminLayoutClient({
         return { title: "Contact Inquiries", subtitle: "Review and manage visitor messages" };
       case "/social-links":
         return { title: "Social Links Directory", subtitle: "Manage public profiles and connections" };
+      case "/theme":
+        return { title: "Theme & Color Panel", subtitle: "Dark & Light palettes, presets, and contrast protection" };
       case "/website-settings":
         return { title: "Central Website Settings", subtitle: "Configure hero, branding, sections, and SEO" };
       case "/activity-logs":

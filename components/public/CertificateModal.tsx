@@ -82,12 +82,12 @@ export function CertificateModal({ achievement }: { achievement: Achievement }) 
               exit={{ opacity: 0, scale: 0.94, y: 16 }}
               transition={{ duration: 0.28, ease: MOTION_EASE.out }}
               onClick={(e) => e.stopPropagation()}
-              className="relative w-full max-w-2xl rounded-3xl border border-white/15 bg-[#0D1117] p-6 sm:p-8 shadow-[0_32px_90px_-20px_rgba(0,102,255,0.45)] max-h-[90vh] overflow-y-auto"
+              className="relative w-full max-w-2xl rounded-3xl border border-border bg-card text-foreground p-6 sm:p-8 shadow-2xl max-h-[90vh] overflow-y-auto"
             >
               <button
                 type="button"
                 onClick={() => setIsOpen(false)}
-                className="absolute top-5 right-5 p-2 rounded-xl border border-white/10 bg-[#05070A] text-muted hover:text-[#00E5FF] transition-colors"
+                className="absolute top-5 right-5 p-2 rounded-xl border border-border bg-background-alt text-muted hover:text-[var(--accent-text)] transition-colors"
                 aria-label="Close modal"
               >
                 <X className="w-5 h-5" />
@@ -95,21 +95,21 @@ export function CertificateModal({ achievement }: { achievement: Achievement }) 
 
               <div className="space-y-6">
                 <div className="flex items-center gap-3 pr-10">
-                  <div className="w-12 h-12 rounded-2xl bg-[#0066FF]/15 border border-[#0066FF]/35 flex items-center justify-center text-[#00E5FF] shrink-0">
+                  <div className="w-12 h-12 rounded-2xl bg-[var(--primary)]/15 border border-[var(--primary)]/35 flex items-center justify-center text-[var(--accent-text)] shrink-0">
                     <Shield className="w-6 h-6" />
                   </div>
                   <div>
-                    <span className="text-xs font-mono font-semibold uppercase text-[#00E5FF] tracking-wider">
+                    <span className="text-xs font-mono font-semibold uppercase text-[var(--accent-text)] tracking-wider">
                       {achievement.category}
                     </span>
-                    <h2 className="text-xl sm:text-2xl font-black text-white">
+                    <h2 className="text-xl sm:text-2xl font-black text-foreground">
                       {achievement.title}
                     </h2>
                   </div>
                 </div>
 
                 {achievement.certificate_url ? (
-                  <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-white/10 bg-black">
+                  <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden border border-border bg-background-alt">
                     <Image
                       src={achievement.certificate_url}
                       alt={achievement.title}
@@ -119,29 +119,29 @@ export function CertificateModal({ achievement }: { achievement: Achievement }) 
                     />
                   </div>
                 ) : (
-                  <div className="rounded-2xl border border-[#00E5FF]/25 bg-gradient-to-br from-black via-[#05070A] to-[#0066FF]/10 p-8 text-center space-y-3">
-                    <div className="w-16 h-16 mx-auto rounded-full bg-[#00E5FF]/10 border border-[#00E5FF]/30 flex items-center justify-center text-[#00E5FF]">
+                  <div className="rounded-2xl border border-border bg-background-alt p-8 text-center space-y-3">
+                    <div className="w-16 h-16 mx-auto rounded-full bg-[var(--accent)]/12 border border-[var(--accent)]/35 flex items-center justify-center text-[var(--accent-text)]">
                       <Sparkles className="w-8 h-8" />
                     </div>
-                    <h4 className="text-lg font-bold text-white">
+                    <h4 className="text-lg font-bold text-foreground">
                       Recognition Credential Summary
                     </h4>
-                    <p className="text-xs font-mono text-[#8B949E]">
+                    <p className="text-xs font-mono text-muted">
                       Conferred by {achievement.organization} • {achievement.date}
                     </p>
                   </div>
                 )}
 
                 <div className="space-y-3">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-[#8B949E] font-mono">
+                  <h4 className="text-xs font-semibold uppercase tracking-wider text-muted font-mono">
                     Achievement Summary
                   </h4>
-                  <p className="text-sm sm:text-base text-white/90 leading-relaxed">
+                  <p className="text-sm sm:text-base text-foreground/90 leading-relaxed">
                     {achievement.description}
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-white/10 flex flex-wrap items-center justify-between gap-2 text-xs text-[#8B949E]">
+                <div className="pt-4 border-t border-border flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                   <span>Organization: {achievement.organization}</span>
                   <span>Date: {achievement.date}</span>
                 </div>

@@ -61,7 +61,13 @@ export function ContactSection({
 
             <div className="space-y-3.5">
               <div className="p-4 rounded-2xl border border-border bg-card/85 flex items-center gap-4 hover:border-[#00E5FF]/40 transition-colors">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#3B82F6] to-[#8B5CF6] text-white flex items-center justify-center shrink-0 shadow-[0_8px_22px_-8px_rgba(139,92,246,0.7)]">
+                <div
+                  style={{
+                    background: "linear-gradient(135deg, var(--primary) 0%, var(--violet) 100%)",
+                    color: "var(--primary-foreground)",
+                  }}
+                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-md"
+                >
                   <Mail className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -76,7 +82,13 @@ export function ContactSection({
               </div>
 
               <div className="p-4 rounded-2xl border border-border bg-card/85 flex items-center gap-4 hover:border-[#00E5FF]/40 transition-colors">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#00E5FF] to-[#3B82F6] text-black flex items-center justify-center shrink-0 shadow-[0_8px_22px_-8px_rgba(0,229,255,0.65)]">
+                <div
+                  style={{
+                    background: "linear-gradient(135deg, var(--accent) 0%, var(--primary) 100%)",
+                    color: "var(--accent-foreground)",
+                  }}
+                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-md"
+                >
                   <MapPin className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -88,7 +100,13 @@ export function ContactSection({
               </div>
 
               <div className="p-4 rounded-2xl border border-border bg-card/85 flex items-center gap-4 hover:border-[#00E5FF]/40 transition-colors">
-                <div className="w-11 h-11 rounded-xl bg-gradient-to-br from-[#6366F1] to-[#A855F7] text-white flex items-center justify-center shrink-0 shadow-[0_8px_22px_-8px_rgba(99,102,241,0.65)]">
+                <div
+                  style={{
+                    background: "linear-gradient(135deg, var(--violet) 0%, var(--primary) 100%)",
+                    color: "var(--primary-foreground)",
+                  }}
+                  className="w-11 h-11 rounded-xl flex items-center justify-center shrink-0 shadow-md"
+                >
                   <Clock className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
@@ -110,7 +128,7 @@ export function ContactSection({
                     rel={link.url.startsWith("mailto:") ? undefined : "noopener noreferrer"}
                     aria-label={link.platform}
                     title={link.platform}
-                    className="w-10 h-10 rounded-xl border border-border bg-card/85 flex items-center justify-center text-[#00B8D4] dark:text-[#00E5FF] hover:border-[#00E5FF]/60 hover:-translate-y-0.5 transition-all"
+                    className="w-10 h-10 rounded-xl border border-border bg-card/85 flex items-center justify-center text-[var(--accent-text)] hover:border-[var(--accent)] hover:-translate-y-0.5 transition-all"
                   >
                     {getSocialIcon(link.icon || link.platform)}
                   </a>

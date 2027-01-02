@@ -97,7 +97,11 @@ export function Hero({
       {/* Subtle ambient glow behind portrait side */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute top-1/4 right-1/4 w-[480px] h-[480px] rounded-full bg-gradient-to-tr from-[#00E5FF]/10 via-[#3B82F6]/8 to-[#8B5CF6]/12 blur-[120px]"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(var(--accent-rgb), 0.14) 0%, rgba(var(--primary-rgb), 0.08) 45%, rgba(var(--violet-rgb), 0.12) 100%)",
+        }}
+        className="pointer-events-none absolute top-1/4 right-1/4 w-[480px] h-[480px] rounded-full blur-[120px]"
       />
 
       <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 my-auto relative z-10">
@@ -126,7 +130,7 @@ export function Hero({
             >
               <p className="text-base sm:text-lg font-semibold text-foreground">
                 {roleLine}{" "}
-                <span className="inline-block w-[2px] h-4 bg-[#00E5FF] align-middle ml-0.5 caret-blink" />
+                <span className="inline-block w-[2px] h-4 bg-[var(--accent)] align-middle ml-0.5 caret-blink" />
               </p>
               <p className="text-sm sm:text-[15px] text-muted max-w-xl mx-auto lg:mx-0 leading-relaxed">
                 {subtitle}
@@ -143,7 +147,7 @@ export function Hero({
               {pillTags.map((tag) => (
                 <span
                   key={tag}
-                  className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-card/80 border border-border text-foreground/90 hover:border-[#00E5FF]/50 hover:text-[#00E5FF] transition-colors cursor-default"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-medium bg-card/80 border border-border text-foreground/90 hover:border-[var(--accent)] hover:text-[var(--accent-text)] transition-colors cursor-default"
                 >
                   {tag}
                 </span>
@@ -169,7 +173,7 @@ export function Hero({
 
               <div className="px-4 py-3 rounded-xl border border-border bg-card/75 backdrop-blur-sm text-left space-y-0.5 hover:border-[#00E5FF]/40 transition-colors">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted">
-                  <Briefcase className="w-3.5 h-3.5 text-[#00E5FF]" />
+                  <Briefcase className="w-3.5 h-3.5 text-[var(--accent-text)]" />
                   Expertise
                 </span>
                 <p className="text-xs font-semibold text-foreground truncate">
@@ -179,12 +183,12 @@ export function Hero({
 
               <div className="px-4 py-3 rounded-xl border border-border bg-card/75 backdrop-blur-sm text-left space-y-0.5 hover:border-[#00E5FF]/40 transition-colors">
                 <span className="inline-flex items-center gap-1.5 text-[11px] font-medium text-muted">
-                  <Mail className="w-3.5 h-3.5 text-[#8B5CF6]" />
+                  <Mail className="w-3.5 h-3.5 text-[var(--violet)]" />
                   Contact
                 </span>
                 <a
                   href={`mailto:${profile.email}`}
-                  className="text-xs font-semibold text-foreground hover:text-[#00E5FF] transition-colors block truncate"
+                  className="text-xs font-semibold text-foreground hover:text-[var(--accent-text)] transition-colors block truncate"
                 >
                   {profile.email}
                 </a>

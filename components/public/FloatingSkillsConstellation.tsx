@@ -93,15 +93,20 @@ export function FloatingSkillsConstellation({ skills }: { skills: Skill[] }) {
   if (displayed.length === 0) return null;
 
   return (
-    <div className="relative rounded-3xl border border-[#00E5FF]/20 bg-card/80 dark:bg-[#020508]/95 backdrop-blur-xl shadow-[0_0_50px_-20px_rgba(0,229,255,0.28)] overflow-hidden">
+    <div
+      style={{ borderColor: "rgba(var(--accent-rgb), 0.25)" }}
+      className="relative rounded-3xl border bg-card/85 backdrop-blur-xl shadow-lg overflow-hidden"
+    >
       {/* Subtle inner ambient corner glow */}
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full bg-[#00E5FF]/8 blur-[90px]"
+        style={{ backgroundColor: "rgba(var(--accent-rgb), 0.1)" }}
+        className="pointer-events-none absolute -top-24 -left-24 w-72 h-72 rounded-full blur-[90px]"
       />
       <div
         aria-hidden="true"
-        className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full bg-[#8B5CF6]/10 blur-[90px]"
+        style={{ backgroundColor: "rgba(var(--violet-rgb), 0.12)" }}
+        className="pointer-events-none absolute -bottom-24 -right-24 w-72 h-72 rounded-full blur-[90px]"
       />
 
       {/* Desktop Floating Canvas */}

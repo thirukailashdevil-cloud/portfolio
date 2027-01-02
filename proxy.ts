@@ -24,6 +24,7 @@ const ADMIN_CLEAN_PATHS = new Set([
   "/resume",
   "/messages",
   "/social-links",
+  "/theme",
   "/website-settings",
   "/activity-logs",
 ]);

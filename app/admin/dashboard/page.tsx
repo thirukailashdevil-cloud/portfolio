@@ -23,6 +23,7 @@ import {
   Home,
   Images,
   Info,
+  Palette,
   Settings,
 } from "lucide-react";
 
@@ -288,6 +289,13 @@ export default async function AdminDashboardPage() {
               >
                 <FileText className="w-4 h-4 text-[#00E5FF] mx-auto" />
                 <span className="text-xs font-semibold block text-foreground">Update Resume</span>
+              </Link>
+              <Link
+                href="/admin/theme"
+                className="p-3 rounded-xl border border-border bg-background-alt hover:border-[var(--accent)] transition-colors text-center space-y-1.5"
+              >
+                <Palette className="w-4 h-4 text-[var(--accent-text)] mx-auto" />
+                <span className="text-xs font-semibold block text-foreground">Theme &amp; Colors</span>
               </Link>
               <Link
                 href="/admin/website-settings"

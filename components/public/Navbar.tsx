@@ -129,7 +129,11 @@ export function Navbar({
                       <motion.span
                         layoutId="navbar-active-underline"
                         transition={MOTION_SPRING.indicator}
-                        className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6]"
+                        style={{
+                          background:
+                            "linear-gradient(90deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%)",
+                        }}
+                        className="absolute left-0 right-0 -bottom-0.5 h-[2px] rounded-full"
                       />
                     )}
                   </TransitionLink>

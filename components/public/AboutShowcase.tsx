@@ -68,37 +68,35 @@ export function AboutShowcase({ profile, about, stats }: AboutShowcaseProps) {
               >
                 <defs>
                   <linearGradient id="beamViolet" x1="0%" y1="0%" x2="100%" y2="100%">
-                    <stop offset="0%" stopColor="#A855F7" stopOpacity="0.95" />
-                    <stop offset="100%" stopColor="#A855F7" stopOpacity="0" />
+                    <stop offset="0%" style={{ stopColor: "var(--violet)", stopOpacity: 0.95 }} />
+                    <stop offset="100%" style={{ stopColor: "var(--violet)", stopOpacity: 0 }} />
                   </linearGradient>
                   <linearGradient id="beamCyan" x1="100%" y1="0%" x2="0%" y2="100%">
-                    <stop offset="0%" stopColor="#00E5FF" stopOpacity="0.95" />
-                    <stop offset="100%" stopColor="#00E5FF" stopOpacity="0" />
+                    <stop offset="0%" style={{ stopColor: "var(--accent)", stopOpacity: 0.95 }} />
+                    <stop offset="100%" style={{ stopColor: "var(--accent)", stopOpacity: 0 }} />
                   </linearGradient>
                 </defs>
-                {/* Neon diagonal frames matching video */}
                 <line x1="0" y1="90" x2="140" y2="0" stroke="url(#beamViolet)" strokeWidth="4" />
                 <line x1="460" y1="0" x2="600" y2="120" stroke="url(#beamCyan)" strokeWidth="4" />
                 <line x1="505" y1="40" x2="600" y2="180" stroke="url(#beamCyan)" strokeWidth="1.5" opacity="0.6" />
-                {/* Subtle left/right circuit traces */}
                 <path
                   d="M0 180 H70 L95 205 H130 M0 230 H55 L75 250 H110 M0 280 H80 L105 305 H140"
-                  stroke="#8B5CF6"
+                  style={{ stroke: "var(--violet)" }}
                   strokeWidth="1.2"
                   fill="none"
                   opacity="0.32"
                 />
                 <path
                   d="M600 180 H530 L505 205 H470 M600 230 H545 L525 250 H490 M600 280 H520 L495 305 H460"
-                  stroke="#00E5FF"
+                  style={{ stroke: "var(--accent)" }}
                   strokeWidth="1.2"
                   fill="none"
                   opacity="0.32"
                 />
-                <circle cx="130" cy="205" r="3" fill="#8B5CF6" opacity="0.55" />
-                <circle cx="110" cy="250" r="3" fill="#8B5CF6" opacity="0.5" />
-                <circle cx="470" cy="205" r="3" fill="#00E5FF" opacity="0.55" />
-                <circle cx="490" cy="250" r="3" fill="#00E5FF" opacity="0.5" />
+                <circle cx="130" cy="205" r="3" style={{ fill: "var(--violet)" }} opacity="0.55" />
+                <circle cx="110" cy="250" r="3" style={{ fill: "var(--violet)" }} opacity="0.5" />
+                <circle cx="470" cy="205" r="3" style={{ fill: "var(--accent)" }} opacity="0.55" />
+                <circle cx="490" cy="250" r="3" style={{ fill: "var(--accent)" }} opacity="0.5" />
               </svg>
 
               {about.portrait_url || profile.avatar_url ? (
@@ -137,7 +135,7 @@ export function AboutShowcase({ profile, about, stats }: AboutShowcaseProps) {
                 <h3 className="text-3xl sm:text-4xl font-black tracking-tight text-violet-gradient inline-block">
                   Who am I?
                 </h3>
-                <span className="inline-block w-[2px] h-7 bg-[#8B5CF6] align-middle ml-1 caret-blink" />
+                <span className="inline-block w-[2px] h-7 bg-[var(--violet)] align-middle ml-1 caret-blink" />
               </div>
 
               <div className="space-y-4 text-sm sm:text-[15px] text-foreground/85 leading-relaxed">
@@ -166,7 +164,7 @@ export function AboutShowcase({ profile, about, stats }: AboutShowcaseProps) {
                   transition={{ duration: 0.24 }}
                   className="p-6 sm:p-7 rounded-2xl elevated-card flex flex-col items-center text-center space-y-3"
                 >
-                  <div className="text-[#A855F7] drop-shadow-[0_0_12px_rgba(168,85,247,0.45)]">
+                  <div className="text-[var(--violet)]">
                     <Icon className="w-7 h-7" />
                   </div>
                   <span className="text-3xl sm:text-4xl font-black text-brand-gradient tabular-nums">
@@ -185,7 +183,7 @@ export function AboutShowcase({ profile, about, stats }: AboutShowcaseProps) {
         {about.interests.length > 0 && (
           <Reveal delay={0.1} className="mt-16 space-y-5">
             <h3 className="text-2xl sm:text-3xl font-bold text-foreground flex items-center gap-2.5">
-              <Compass className="w-6 h-6 text-[#00E5FF]" />
+              <Compass className="w-6 h-6 text-[var(--accent-text)]" />
               <span>Interests &amp; Focus</span>
             </h3>
             <div className="flex flex-wrap gap-3">

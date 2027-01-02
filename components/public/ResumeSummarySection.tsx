@@ -46,7 +46,7 @@ export function ResumeSummarySection({
               target="_blank"
               rel="noopener noreferrer"
               download
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white font-semibold text-xs sm:text-sm shadow-[0_12px_30px_-10px_rgba(139,92,246,0.65)] hover:brightness-110 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl btn-video-gradient font-semibold text-xs sm:text-sm"
             >
               <Download className="w-4 h-4" />
               <span>Download Resume</span>
@@ -55,7 +55,7 @@ export function ResumeSummarySection({
             <TransitionLink
               href="/resume"
               transitionLabel="Resume"
-              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl bg-gradient-to-r from-[#6366F1] to-[#8B5CF6] text-white font-semibold text-xs sm:text-sm shadow-[0_12px_30px_-10px_rgba(139,92,246,0.65)] hover:brightness-110 transition-all"
+              className="inline-flex items-center gap-2 px-6 py-2.5 rounded-xl btn-video-gradient font-semibold text-xs sm:text-sm"
             >
               <Download className="w-4 h-4" />
               <span>View Resume</span>
@@ -69,7 +69,7 @@ export function ResumeSummarySection({
             <h3 className="text-2xl sm:text-3xl font-black text-foreground tracking-tight">
               {profile.full_name}
             </h3>
-            <p className="text-xs sm:text-sm font-medium text-[#00B8D4] dark:text-[#00E5FF]">
+            <p className="text-xs sm:text-sm font-medium text-[var(--accent-text)]">
               {profile.title}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-4 text-xs text-muted">
@@ -115,7 +115,7 @@ export function ResumeSummarySection({
                     {edu.department && (
                       <p className="text-xs text-muted/85">{edu.department}</p>
                     )}
-                    <p className="text-[11px] font-mono text-[#00B8D4] dark:text-[#00E5FF] pt-0.5">
+                    <p className="text-[11px] font-mono text-[var(--accent-text)] pt-0.5">
                       {edu.start_year} – {edu.graduation_year} • {edu.current_status}
                     </p>
                   </div>
@@ -147,7 +147,7 @@ export function ResumeSummarySection({
                         {exp.start_date} – {exp.is_current ? "Present" : exp.end_date}
                       </span>
                     </div>
-                    <p className="text-xs font-medium text-[#00B8D4] dark:text-[#00E5FF]">
+                    <p className="text-xs font-medium text-[var(--accent-text)]">
                       {exp.organization} • {exp.employment_type}
                     </p>
                     <p className="text-xs text-muted leading-relaxed">{exp.description}</p>

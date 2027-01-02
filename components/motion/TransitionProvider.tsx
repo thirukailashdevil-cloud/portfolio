@@ -169,10 +169,28 @@ export function PageTransitionProvider({
             transition={{ duration: 0.44, ease: MOTION_EASE.inOut }}
             className="fixed inset-0 z-[110] bg-black flex flex-col items-center justify-center pointer-events-none will-change-transform"
           >
-            {/* Cyan -> Electric Blue -> Violet accent borders */}
-            <div className="absolute top-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6]" />
-            <div className="absolute bottom-0 inset-x-0 h-[2px] bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6]" />
-            <div className="absolute w-[440px] h-[220px] rounded-full bg-gradient-to-r from-[#00E5FF]/14 via-[#0066FF]/12 to-[#8B5CF6]/16 blur-[100px]" />
+            {/* Active Theme accent borders */}
+            <div
+              style={{
+                background:
+                  "linear-gradient(90deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%)",
+              }}
+              className="absolute top-0 inset-x-0 h-[2px]"
+            />
+            <div
+              style={{
+                background:
+                  "linear-gradient(90deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%)",
+              }}
+              className="absolute bottom-0 inset-x-0 h-[2px]"
+            />
+            <div
+              style={{
+                background:
+                  "radial-gradient(circle, rgba(var(--accent-rgb), 0.16) 0%, rgba(var(--primary-rgb), 0.12) 45%, rgba(var(--violet-rgb), 0.16) 100%)",
+              }}
+              className="absolute w-[440px] h-[220px] rounded-full blur-[100px]"
+            />
 
             <motion.div
               initial={{ opacity: 0, y: 12 }}
@@ -186,7 +204,13 @@ export function PageTransitionProvider({
               <span className="text-2xl sm:text-4xl font-black tracking-[0.16em] text-brand-gradient block">
                 {targetLabel}
               </span>
-              <div className="w-20 h-[2px] mx-auto bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6] rounded-full" />
+              <div
+                style={{
+                  background:
+                    "linear-gradient(90deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%)",
+                }}
+                className="w-20 h-[2px] mx-auto rounded-full"
+              />
             </motion.div>
           </motion.div>
         )}

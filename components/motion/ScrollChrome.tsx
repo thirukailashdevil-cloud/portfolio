@@ -23,17 +23,25 @@ export function ScrollProgressBar() {
     <>
       <motion.div
         aria-hidden="true"
-        className="fixed top-0 left-0 right-0 h-[2px] z-[80] origin-left bg-gradient-to-r from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6] pointer-events-none shadow-[0_0_12px_rgba(0,229,255,0.6)]"
-        style={{ scaleX }}
+        className="fixed top-0 left-0 right-0 h-[2px] z-[80] origin-left pointer-events-none"
+        style={{
+          scaleX,
+          background:
+            "linear-gradient(90deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%)",
+        }}
       />
-      {/* Slim vertical neon progress rail on far-right edge matching the reference video */}
+      {/* Slim vertical neon progress rail on far-right edge matching active theme */}
       <div
         aria-hidden="true"
         className="hidden sm:block fixed top-0 right-0 bottom-0 w-[3px] z-[60] bg-foreground/5 pointer-events-none"
       >
         <motion.div
-          className="w-full h-full origin-top bg-gradient-to-b from-[#00E5FF] via-[#3B82F6] to-[#8B5CF6] shadow-[0_0_10px_rgba(139,92,246,0.6)]"
-          style={{ scaleY }}
+          className="w-full h-full origin-top"
+          style={{
+            scaleY,
+            background:
+              "linear-gradient(180deg, var(--accent) 0%, var(--primary) 50%, var(--violet) 100%)",
+          }}
         />
       </div>
     </>
